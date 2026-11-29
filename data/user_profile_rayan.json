@@ -297,18 +297,18 @@
     {
       "id": "portfolio-site",
       "short": "Ce portfolio",
-      "title": "Ce merveilleux site portfolio",
+      "title": "Ce portfolio — Next.js et graphe de connaissances",
       "description": [
-        "Développement de ce merveilleux site portfolio de présentation de mon parcours, compétences, expériences et projets, avec une interface intuitive, responsive et élégante.",
-        "Stack moderne (Next.js/React, JSON statique) et déploiement automatisé. Design sur-mesure et optimisation pour l’accessibilité, l’ergonomie et le référencement."
+        "Site personnel bilingue (FR/EN) qui présente mon parcours et mes projets, généré à partir d'un seul fichier JSON par langue.",
+        "La page d'accueil dessine le graphe de mes expériences, projets et technologies, calculé dans le navigateur par une simulation de forces écrite à la main."
       ],
       "details": [
-        "Définition d’une structure de données réutilisable pour l’ensemble du contenu (projets, expériences, formations, langues, etc.).",
-        "Mise en place d’un pipeline d’édition facilitant la traduction, la mise à jour et la personnalisation du site.",
-        "Ajout d’animations douces, d’effets visuels sur mesure et d’un dark mode utilisable sur tous supports.",
-        "Hébergement fiable et CI/CD pour des mises en ligne instantanées.",
-        "Optimisations SEO et adaptabilité mobile pour une accessibilité maximale.",
-        "Transparence et ouverture du code pour que d’autres puissent s’inspirer ou contribuer."
+        "Contenu centralisé dans deux fichiers JSON (FR et EN) : projets, expériences, formations et certifications. Ajouter un projet ne demande aucune ligne de code.",
+        "Graphe interactif en SVG : disposition par simulation de forces, séparation des libellés qui se chevauchent, sélection à la souris, au toucher ou au clavier.",
+        "Assistant de chat qui répond aux questions sur mon parcours grâce à un RAG sur ces mêmes données (Gemini).",
+        "Formulaire de contact protégé contre le spam par un champ piège, avec envoi par email.",
+        "SEO : métadonnées par page, sitemap et données structurées JSON-LD.",
+        "Déploiement continu sur Vercel."
       ],
       "technologies": [
         "Next.js",
@@ -324,8 +324,7 @@
       "location": "Compiègne",
       "period": "2024",
       "photo_path": "/images/projects/portfolio.png",
-      "github": "https://github.com/RaaaayN/portfolio",
-      "live": "https://portfolio-rayan10.vercel.app"
+      "github": "https://github.com/RaaaayN/portfolio"
     },
     {
       "id": "hive-cpp",
@@ -349,7 +348,6 @@
         "Patrons de conception"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example1",
       "location": "UTC",
       "period": "2023",
       "photo_path": "/images/projects/placeholder.svg",
@@ -379,7 +377,6 @@
         "Dash"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example2",
       "location": "UTC",
       "period": "2023",
       "photo_path": "/images/projects/placeholder.svg",
@@ -410,7 +407,6 @@
         "Dash"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example3",
       "location": "UTC",
       "period": "2024",
       "photo_path": "/images/projects/placeholder.svg"
@@ -497,7 +493,6 @@
         "MySQL"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example5",
       "location": "UTC",
       "period": "2023",
       "photo_path": "/images/projects/placeholder.svg",

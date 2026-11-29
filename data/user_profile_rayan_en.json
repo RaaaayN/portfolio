@@ -297,18 +297,18 @@
     {
       "id": "portfolio-site",
       "short": "This portfolio",
-      "title": "This wonderful portfolio site",
+      "title": "This portfolio — Next.js and a knowledge graph",
       "description": [
-        "Development of this wonderful portfolio site presenting my career, skills, experiences and projects, with an intuitive, responsive and elegant interface.",
-        "Modern stack (Next.js/React, static JSON) and automated deployment. Custom design and optimization for accessibility, ergonomics and SEO."
+        "Bilingual personal site (FR/EN) presenting my background and projects, generated from a single JSON file per language.",
+        "The home page draws a graph of my experience, projects and technologies, computed in the browser by a hand-written force simulation."
       ],
       "details": [
-        "Definition of a reusable data structure for all content (projects, experiences, training, languages, etc.).",
-        "Setting up an editing pipeline facilitating translation, update and customization of the site.",
-        "Adding soft animations, custom visual effects and a dark mode usable on all supports.",
-        "Reliable hosting and CI/CD for instant deployment.",
-        "SEO optimizations and mobile adaptability for maximum accessibility.",
-        "Transparency and open code for others to inspire or contribute."
+        "All content lives in two JSON files (FR and EN): projects, experience, education and certifications. Adding a project takes no code.",
+        "Interactive SVG graph: force-directed layout, separation of overlapping labels, selection by mouse, touch or keyboard.",
+        "Chat assistant that answers questions about my background through RAG over the same data (Gemini).",
+        "Contact form protected from spam by a honeypot field, delivered by email.",
+        "SEO: per-page metadata, sitemap and JSON-LD structured data.",
+        "Continuous deployment on Vercel."
       ],
       "technologies": [
         "Next.js",
@@ -325,8 +325,7 @@
       "location": "Compiègne",
       "period": "2024",
       "photo_path": "/images/projects/portfolio.png",
-      "github": "https://github.com/RaaaayN/portfolio",
-      "live": "https://portfolio-rayan10.vercel.app"
+      "github": "https://github.com/RaaaayN/portfolio"
     },
     {
       "id": "hive-cpp",
@@ -346,7 +345,6 @@
       "photos": [
         "/images/projects/hive-cpp-cover.png"
       ],
-      "video": "https://www.youtube.com/watch?v=example1",
       "location": "UTC",
       "period": "2023",
       "photo_path": "/images/projects/placeholder.svg",
@@ -370,7 +368,6 @@
         "Dash"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example2",
       "location": "UTC",
       "period": "2023",
       "photo_path": "/images/projects/placeholder.svg",
@@ -395,7 +392,6 @@
         "Dash"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example3",
       "location": "UTC",
       "period": "2024",
       "photo_path": "/images/projects/placeholder.svg"
@@ -476,7 +472,6 @@
         "MySQL"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example5",
       "location": "UTC",
       "period": "2023",
       "photo_path": "/images/projects/placeholder.svg",
