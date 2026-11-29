@@ -54,7 +54,7 @@ export default function AboutPage() {
             width={224}
             height={224}
             priority
-            className="h-40 w-40 rounded-md object-cover md:h-56 md:w-56"
+            className="h-40 w-40 object-cover mix-blend-multiply md:h-56 md:w-56"
           />
         )}
         <div>

@@ -44,7 +44,7 @@ export default function Home() {
             {profile.name}
           </h1>
           <p className="mt-5 text-[1.55rem] font-medium leading-snug">{role}</p>
-          {current && <p className="mt-1 text-[1.2rem] text-graphite">{current}</p>}
+          {current && <p className="mt-1 text-balance text-[1.2rem] text-graphite">{current}</p>}
           <p className="mt-6 max-w-[46ch] text-[17px]">{profile.hero?.availability ?? titleRest.join(", ")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/contact" className="btn-primary">
