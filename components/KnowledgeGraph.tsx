@@ -194,7 +194,7 @@ function layout(nodes: GNode[], edges: [string, string][], w: number, h: number)
 const copy = {
   fr: {
     legend: ["Expériences", "Projets", "Technologies"],
-    hint: "Cliquez sur un point pour voir ce qu'il relie.",
+    hint: "Cliquez sur un point pour voir ce qu'il relie. Au clavier : Tab, puis les flèches.",
     exp: "Expérience",
     proj: "Projet",
     tech: "Technologie",
@@ -205,7 +205,7 @@ const copy = {
   },
   en: {
     legend: ["Experience", "Projects", "Technologies"],
-    hint: "Click a point to see what it connects to.",
+    hint: "Click a point to see what it connects to. With a keyboard: Tab, then the arrow keys.",
     exp: "Experience",
     proj: "Project",
     tech: "Technology",
@@ -220,6 +220,8 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
   const t = copy[language];
   const { nodes, edges, usage, items } = useMemo(() => buildGraph(profile), [profile]);
   const boxRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const nodeRefs = useRef(new Map<string, SVGGElement>());
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>(items[0]?.id ?? "");
@@ -249,12 +251,40 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
   }, [focus, edges]);
 
   const sel = nodes[index.get(selected) ?? 0];
+  const order = useMemo(() => nodes.filter((n) => n.kind !== "tech" || n.shared).map((n) => n.id), [nodes]);
+
+  // On narrow screens the panel sits below a tall graph: bring it into view after a tap
+  const revealPanel = () => {
+    const el = panelRef.current;
+    if (!el || el.getBoundingClientRect().top < window.innerHeight - 80) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  };
+
+  // One tab stop for the whole graph (the selected point); arrow keys move between points
+  const moveBy = (id: string, key: string) => {
+    const i = order.indexOf(id);
+    const next =
+      key === "Home" ? order[0]
+      : key === "End" ? order[order.length - 1]
+      : key === "ArrowRight" || key === "ArrowDown" ? order[(i + 1) % order.length]
+      : order[(i - 1 + order.length) % order.length];
+    setSelected(next);
+    nodeRefs.current.get(next)?.focus();
+  };
 
   const interact = (id: string) => ({
-    tabIndex: 0,
+    ref: (el: SVGGElement | null) => {
+      if (el) nodeRefs.current.set(id, el);
+      else nodeRefs.current.delete(id);
+    },
+    tabIndex: id === selected ? 0 : -1,
     role: "button",
     "aria-pressed": selected === id,
-    onClick: () => setSelected(id),
+    onClick: () => {
+      setSelected(id);
+      revealPanel();
+    },
     onMouseEnter: () => setHovered(id),
     onMouseLeave: () => setHovered(null),
     onFocus: () => setHovered(id),
@@ -263,6 +293,9 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         setSelected(id);
+      } else if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(e.key)) {
+        e.preventDefault();
+        moveBy(id, e.key);
       }
     },
     className: "cursor-pointer outline-none",
@@ -346,7 +379,7 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
         </div>
       </div>
 
-      <div style={{ gridArea: "panel" }} aria-live="polite" className="self-end border-t border-rule pt-6">
+      <div ref={panelRef} style={{ gridArea: "panel" }} aria-live="polite" className="scroll-mt-20 self-end border-t border-rule pt-6">
         {sel?.item ? (
           <div>
             <p className="flex items-center gap-2 text-[14px] text-graphite">
@@ -354,7 +387,7 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
               {sel.kind === "exp" ? t.exp : t.proj}
               {sel.item.period && <span className="ml-2">{sel.item.period}</span>}
             </p>
-            <h2 className="mt-2 text-[1.5rem] font-bold">{sel.item.place ?? sel.item.title}</h2>
+            <p className="mt-2 text-[1.5rem] font-bold leading-tight tracking-[-0.02em]">{sel.item.place ?? sel.item.title}</p>
             {sel.item.place && <p className="mt-1 text-graphite">{sel.item.title}</p>}
             <p className="mt-3 line-clamp-4 max-w-[60ch] text-[15px]">{sel.item.text}</p>
             {sel.item.techs.length > 0 && <p className="mt-3 text-[15px] text-graphite">{sel.item.techs.join(", ")}</p>}
@@ -368,7 +401,7 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
               <span className="dot border-[1.5px] border-ink" />
               {t.tech}
             </p>
-            <h2 className="mt-2 text-[1.5rem] font-bold">{sel.label}</h2>
+            <p className="mt-2 text-[1.5rem] font-bold leading-tight tracking-[-0.02em]">{sel.label}</p>
             <p className="mt-3 text-[15px] text-graphite">{t.usedIn(usage.get(sel.label)?.length ?? 0)}</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {(usage.get(sel.label) ?? []).map((id) => {
