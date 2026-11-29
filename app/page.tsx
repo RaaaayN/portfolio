@@ -13,7 +13,7 @@ const copy = {
     write: "Envoyer un message",
     experience: "Expériences",
     projects: "Projets",
-    allProjects: "Tous les projets",
+    allProjects: (n: number) => `Voir les ${n} projets`,
     contact: "Contact",
     contactText: "Je réponds aux propositions de stage et aux questions sur mes projets.",
     chat: "Posez une question à mon assistant IA",
@@ -22,7 +22,7 @@ const copy = {
     write: "Send a message",
     experience: "Experience",
     projects: "Projects",
-    allProjects: "All projects",
+    allProjects: (n: number) => `See all ${n} projects`,
     contact: "Contact",
     contactText: "I answer internship offers and questions about my projects.",
     chat: "Ask my AI assistant a question",
@@ -78,10 +78,10 @@ export default function Home() {
 
       <Section
         title={t.projects}
-        aside={<Link href="/projects" className="link mt-2 inline-block text-[15px] text-graphite">{t.allProjects}</Link>}
+        aside={<Link href="/projects" className="link mt-2 inline-block text-[15px] text-graphite">{t.allProjects(profile.projects.length)}</Link>}
       >
         <ul className="divide-y divide-rule/70">
-          {[...profile.projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).map((p) => (
+          {profile.projects.filter((p) => p.featured).map((p) => (
             <li key={p.id}>
               <Link href={`/projects/${p.id}`} className="group grid gap-1 py-4 sm:grid-cols-[1fr_auto] sm:gap-6">
                 <span className="flex items-baseline gap-3">

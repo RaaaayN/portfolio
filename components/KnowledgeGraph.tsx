@@ -27,8 +27,8 @@ interface GNode {
 }
 
 const first = (d: string | string[]) => (Array.isArray(d) ? d[0] : d.split("\n")[0]) ?? "";
-// "Gemini" and "Gemini 2.0 Flash" are the same tool for this graph
-const normTech = (t: string) => (t.startsWith("Gemini") ? "Gemini" : t);
+// "Gemini 3.1 Flash-Lite" → "Gemini", "Pydantic AI" → "PydanticAI": same tool for this graph
+const normTech = (t: string) => (t.startsWith("Gemini") ? "Gemini" : t.replace(/\s+AI$/, "AI"));
 
 function buildGraph(profile: UserProfile) {
   const items: Item[] = [
@@ -78,6 +78,12 @@ function mulberry32(seed: number) {
   };
 }
 
+// Narrow screens: technology labels only appear around the selected point
+const isCompact = (w: number) => w < 520;
+const labelWidth = (nd: GNode) => nd.label.length * (nd.kind === "tech" ? 6.6 : 7.8) + 18;
+// Put the label on the right unless it would run past the edge
+const labelOnRight = (x: number, nd: GNode, w: number) => x + labelWidth(nd) < w - 4;
+
 // ponytail: naive O(n²) force layout, run once per size. Fine for ~70 nodes; swap for d3-force past a few hundred.
 function layout(nodes: GNode[], edges: [string, string][], w: number, h: number) {
   const rand = mulberry32(11);
@@ -94,6 +100,11 @@ function layout(nodes: GNode[], edges: [string, string][], w: number, h: number)
     y[idx.get(nd.id)!] = Math.sin(a) * 200;
   });
   const links = edges.map(([a, b]) => [idx.get(a)!, idx.get(b)!]);
+  const deg = new Array(n).fill(0);
+  for (const [a, b] of links) {
+    deg[a]++;
+    deg[b]++;
+  }
   nodes.forEach((nd, i) => {
     if (nd.kind !== "tech") return;
     const parents = links.filter(([, b]) => b === i).map(([a]) => a);
@@ -124,7 +135,8 @@ function layout(nodes: GNode[], edges: [string, string][], w: number, h: number)
       const dy = y[b] - y[a];
       const d = Math.max(Math.hypot(dx, dy), 0.01);
       const L = nodes[b].shared ? 110 : 40;
-      const f = (d - L) * 0.07;
+      // Weaker springs on hubs (Python links most items) so they don't pull everything into one knot
+      const f = ((d - L) * 0.07) / Math.min(deg[a], deg[b]);
       fx[a] += (dx / d) * f;
       fy[a] += (dy / d) * f;
       fx[b] -= (dx / d) * f;
@@ -147,11 +159,15 @@ function layout(nodes: GNode[], edges: [string, string][], w: number, h: number)
   const out = nodes.map((_, i) => ({ x: padX + (x[i] - minX) * sx, y: padY + (y[i] - minY) * sy }));
 
   // Nudge always-visible labels apart vertically so they don't overprint each other
-  const labeled = nodes.map((nd, i) => i).filter((i) => nodes[i].kind !== "tech" || nodes[i].shared);
+  const labeled = nodes.map((nd, i) => i).filter((i) => nodes[i].kind !== "tech" || (nodes[i].shared && !isCompact(w)));
+  // A label that fits on neither side: slide its node inward until it fits on the left
+  for (const i of labeled) {
+    const lw = labelWidth(nodes[i]);
+    if (!labelOnRight(out[i].x, nodes[i], w) && out[i].x - lw < 0) out[i].x = Math.min(lw, w - 12);
+  }
   const box = (i: number) => {
-    const wLabel = nodes[i].label.length * (nodes[i].kind === "tech" ? 6.6 : 7.8) + 18;
-    const right = out[i].x < w * 0.62;
-    return right ? [out[i].x - 8, out[i].x + wLabel] : [out[i].x - wLabel, out[i].x + 8];
+    const wLabel = labelWidth(nodes[i]);
+    return labelOnRight(out[i].x, nodes[i], w) ? [out[i].x - 8, out[i].x + wLabel] : [out[i].x - wLabel, out[i].x + 8];
   };
   for (let pass = 0; pass < 60; pass++) {
     let moved = false;
@@ -213,7 +229,7 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const w = Math.round(entry.contentRect.width);
-      setSize((s) => (s?.w === w ? s : { w, h: w < 640 ? 460 : 580 }));
+      setSize((s) => (s?.w === w ? s : { w, h: isCompact(w) ? 700 : 680 }));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -255,7 +271,7 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
   return (
     <>
       <div style={{ gridArea: "graph" }} className="min-w-0">
-        <div ref={boxRef} className="relative h-[460px] w-full sm:h-[580px]">
+        <div ref={boxRef} className="relative h-[700px] w-full min-[520px]:h-[680px]">
           {pos && size && (
             <svg width={size.w} height={size.h} role="group" aria-label={t.aria} className="absolute inset-0 overflow-visible">
               <g>
@@ -285,9 +301,9 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
                   const p = pos[i];
                   const dim = !near.has(nd.id);
                   const isItem = nd.kind !== "tech";
-                  const showLabel = isItem || nd.shared;
+                  const showLabel = isItem || (nd.shared && (!isCompact(size.w) || near.has(nd.id)));
                   const r = nd.kind === "exp" ? 9 : nd.kind === "proj" ? 7.5 : nd.shared ? 4.5 : 2.5;
-                  const right = p.x < size.w * 0.62;
+                  const right = labelOnRight(p.x, nd, size.w);
                   const fill = nd.kind === "exp" ? "#1F4FD8" : nd.kind === "proj" ? "#F2600C" : nd.shared ? "#EEF0EC" : "#8A9089";
                   const clickable = isItem || nd.shared;
                   return (
