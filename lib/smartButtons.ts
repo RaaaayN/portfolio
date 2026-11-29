@@ -19,7 +19,8 @@ export function generateSmartButtons(text: string, lang: Lang = "fr"): SmartButt
     .filter(Boolean)
     .map((p) => ({ text: p[lang], href: p.href }));
 
-  const urls = (text.match(/https?:\/\/[^\s)]+/g) ?? []).map((url) => ({
+  // Stop at spaces, brackets, quotes and Markdown, then drop sentence punctuation stuck to the end
+  const urls = (text.match(/https?:\/\/[^\s()<>*"'`\]]+/g) ?? []).map((u) => u.replace(/[.,;:!?]+$/, "")).map((url) => ({
     href: url,
     text: url.includes("github.com")
       ? lang === "en" ? "Open on GitHub" : "Ouvrir sur GitHub"

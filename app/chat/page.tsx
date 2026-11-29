@@ -25,6 +25,7 @@ export default function ChatPage() {
         `Salut ! Je suis l'assistant IA de ${name}. Je peux répondre à vos questions sur son parcours, ses projets, ses compétences, ou tout autre sujet lié à son profil. Que souhaitez-vous savoir ?`,
       error: "Le message n'a pas abouti. Réessayez, ou écrivez à Rayan depuis la page contact.",
       assistant: "Assistant",
+      tooMany: "Trop de messages d'affilée. Attendez quelques secondes avant de reposer une question.",
       headerTitle: (name: string) => `Chat avec ${name}`,
       headerSubtitle: "Un assistant qui répond à partir de mon profil (RAG sur mes expériences, projets et compétences). Il peut se tromper : pour un échange sérieux, passez par la page contact.",
       suggestedLabel: "Pour commencer",
@@ -45,6 +46,7 @@ export default function ChatPage() {
         `Hi! I'm ${name}'s AI assistant. I can answer questions about his background, projects, skills, or anything else related to his profile. What would you like to know?`,
       error: "The message didn't go through. Try again, or write to Rayan from the contact page.",
       assistant: "Assistant",
+      tooMany: "Too many messages in a row. Wait a few seconds before asking again.",
       headerTitle: (name: string) => `Chat with ${name}`,
       headerSubtitle: "An assistant that answers from my profile (RAG over my experience, projects and skills). It can be wrong: for anything serious, use the contact page.",
       suggestedLabel: "To get started",
@@ -83,7 +85,8 @@ export default function ChatPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: question, language }),
       });
-      if (response.ok) reply = (await response.json()).message;
+      if (response.ok) reply = (await response.json()).message ?? texts.error;
+      else if (response.status === 429) reply = texts.tooMany;
     } catch (error) {
       console.error("Erreur API:", error);
     }
@@ -148,6 +151,7 @@ export default function ChatPage() {
               placeholder={texts.placeholder(firstName)}
               className="field"
               disabled={isLoading}
+              maxLength={500}
             />
             <button type="submit" disabled={!input.trim() || isLoading} className="btn-primary px-4" aria-label={texts.send}>
               <Send className="h-4 w-4" aria-hidden />
