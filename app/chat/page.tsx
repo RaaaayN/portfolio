@@ -23,7 +23,8 @@ export default function ChatPage() {
     fr: {
       initialMessage: (name: string) =>
         `Salut ! Je suis l'assistant IA de ${name}. Je peux répondre à vos questions sur son parcours, ses projets, ses compétences, ou tout autre sujet lié à son profil. Que souhaitez-vous savoir ?`,
-      error: "Désolé, une erreur s'est produite. Veuillez réessayer ou me contacter directement via la page contact.",
+      error: "Le message n'a pas abouti. Réessayez, ou écrivez à Rayan depuis la page contact.",
+      assistant: "Assistant",
       headerTitle: (name: string) => `Chat avec ${name}`,
       headerSubtitle: "Un assistant qui répond à partir de mon profil (RAG sur mes expériences, projets et compétences). Il peut se tromper : pour un échange sérieux, passez par la page contact.",
       suggestedLabel: "Pour commencer",
@@ -37,12 +38,13 @@ export default function ChatPage() {
         `Quelle est son expérience en IA ?`,
       ],
       placeholder: (name: string) => `Posez une question sur ${name}...`,
-      thinking: (name: string) => `${name} réfléchit...`,
+      thinking: "L'assistant réfléchit…",
     },
     en: {
       initialMessage: (name: string) =>
         `Hi! I'm ${name}'s AI assistant. I can answer questions about his background, projects, skills, or anything else related to his profile. What would you like to know?`,
-      error: "Sorry, something went wrong. Please try again or contact me directly through the contact page.",
+      error: "The message didn't go through. Try again, or write to Rayan from the contact page.",
+      assistant: "Assistant",
       headerTitle: (name: string) => `Chat with ${name}`,
       headerSubtitle: "An assistant that answers from my profile (RAG over my experience, projects and skills). It can be wrong: for anything serious, use the contact page.",
       suggestedLabel: "To get started",
@@ -56,72 +58,42 @@ export default function ChatPage() {
         `What is his experience in AI?`,
       ],
       placeholder: (name: string) => `Ask a question about ${name}...`,
-      thinking: (name: string) => `${name} is thinking...`,
+      thinking: "The assistant is thinking…",
     },
   }[language];
 
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      content: texts.initialMessage(profile.name),
-      sender: "bot",
-      timestamp: new Date(),
-    },
-  ]);
+  // The greeting is rendered from `texts`, not stored, so it follows a language switch
+  const greeting: Message = { id: "greeting", content: texts.initialMessage(profile.name), sender: "bot", timestamp: new Date(0) };
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const send = async (text: string) => {
+    const question = text.trim();
+    if (!question || isLoading) return;
 
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      content: input.trim(),
-      sender: "user",
-      timestamp: new Date(),
-    };
-
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev) => [...prev, { id: Date.now().toString(), content: question, sender: "user", timestamp: new Date() }]);
     setInput("");
     setIsLoading(true);
 
+    let reply = texts.error;
     try {
-      // Appel à l'API RAG
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message: input.trim() }),
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: question, language }),
       });
-
-      if (!response.ok) {
-        throw new Error('Erreur de l\'API');
-      }
-
-      const data = await response.json();
-
-      const botMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        content: data.message,
-        sender: "bot",
-        timestamp: new Date(),
-      };
-
-      setMessages(prev => [...prev, botMessage]);
-      setIsLoading(false);
+      if (response.ok) reply = (await response.json()).message;
     } catch (error) {
-      console.error('Erreur API:', error);
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        content: texts.error,
-        sender: "bot",
-        timestamp: new Date(),
-      };
-      setMessages(prev => [...prev, errorMessage]);
-      setIsLoading(false);
+      console.error("Erreur API:", error);
     }
+    setMessages((prev) => [...prev, { id: (Date.now() + 1).toString(), content: reply, sender: "bot", timestamp: new Date() }]);
+    setIsLoading(false);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    send(input);
   };
   const suggestedQuestions = texts.suggestions(firstName);
 
@@ -133,32 +105,32 @@ export default function ChatPage() {
 
         <div className="mt-10 flex h-[min(640px,calc(100vh-14rem))] min-h-[420px] flex-col rounded-md border border-rule">
           <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6" aria-live="polite">
-            {messages.map((message) => (
+            {[greeting, ...messages].map((message) => (
               <div key={message.id} className={message.sender === "user" ? "flex justify-end" : ""}>
                 <div className={message.sender === "user" ? "max-w-[85%] rounded-md bg-ink px-4 py-3 text-paper" : "max-w-[62ch]"}>
                   <p className={`mb-1 text-[13px] ${message.sender === "user" ? "text-paper/70" : "flex items-center gap-2 text-graphite"}`}>
                     {message.sender === "bot" && <span className="dot bg-exp" />}
-                    {message.sender === "user" ? texts.you : firstName}
+                    {message.sender === "user" ? texts.you : texts.assistant}
                   </p>
                   <p className="whitespace-pre-line">{cleanText(message.content)}</p>
-                  {message.sender === "bot" && <SmartButtons buttons={generateSmartButtons(message.content)} className="mt-3" />}
+                  {message.sender === "bot" && <SmartButtons buttons={generateSmartButtons(message.content, language)} className="mt-3" />}
                 </div>
               </div>
             ))}
             {isLoading && (
               <p className="flex items-center gap-2 text-graphite">
                 <span className="dot animate-pulse bg-exp motion-reduce:animate-none" />
-                {texts.thinking(firstName)}
+                {texts.thinking}
               </p>
             )}
           </div>
 
-          {messages.length === 1 && (
+          {messages.length === 0 && (
             <div className="border-t border-rule p-4 sm:px-6">
               <p className="mb-3 text-[14px] text-graphite">{texts.suggestedLabel}</p>
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
                 {suggestedQuestions.map((question) => (
-                  <button key={question} onClick={() => setInput(question)} className="shrink-0 whitespace-nowrap rounded-md border border-rule px-3 py-1.5 text-left text-[14px] hover:border-ink sm:whitespace-normal">
+                  <button key={question} onClick={() => send(question)} disabled={isLoading} className="shrink-0 whitespace-nowrap rounded-md border border-rule px-3 py-1.5 text-left text-[14px] hover:border-ink sm:whitespace-normal">
                     {question}
                   </button>
                 ))}

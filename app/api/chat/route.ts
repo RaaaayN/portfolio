@@ -28,6 +28,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Le message est requis' }, { status: 400 });
     }
 
+    const lang = body.language === 'en' ? 'en' : 'fr';
+
     // 3. Sanitisation de l'input
     const rawMessage = sanitizeInput(body.message);
 
@@ -42,13 +44,18 @@ export async function POST(request: NextRequest) {
     // 5. Détection de prompt injection
     if (detectPromptInjection(rawMessage)) {
       return NextResponse.json(
-        { message: "Je suis ici uniquement pour répondre aux questions sur le profil de Rayan. Je ne peux pas traiter cette demande.", timestamp: new Date().toISOString() },
+        {
+          message: lang === 'en'
+            ? "I only answer questions about Rayan's profile, so I can't handle this request."
+            : "Je réponds uniquement aux questions sur le profil de Rayan. Je ne peux pas traiter cette demande.",
+          timestamp: new Date().toISOString(),
+        },
         { status: 200 }
       );
     }
 
     // 6. Génération de la réponse
-    const response = await ragSystem.generateResponse(rawMessage);
+    const response = await ragSystem.generateResponse(rawMessage, lang);
 
     return NextResponse.json({
       message: response,
