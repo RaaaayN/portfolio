@@ -67,7 +67,9 @@ export function Navbar() {
           <button
             onClick={() => setIsOpen(!isOpen)}
             aria-expanded={isOpen}
-            aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={
+              language === "fr" ? (isOpen ? "Fermer le menu" : "Ouvrir le menu") : isOpen ? "Close menu" : "Open menu"
+            }
             className="-mr-2 p-2 text-ink md:hidden"
           >
             {isOpen ? <X size={22} /> : <Menu size={22} />}

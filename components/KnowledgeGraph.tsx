@@ -229,12 +229,20 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
+    // The layout is O(n²) per run: wait until a window resize settles instead of rerunning it per pixel
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let first = true;
     const ro = new ResizeObserver(([entry]) => {
       const w = Math.round(entry.contentRect.width);
-      setSize((s) => (s?.w === w ? s : { w, h: isCompact(w) ? 700 : 680 }));
+      clearTimeout(timer);
+      timer = setTimeout(() => setSize((s) => (s?.w === w ? s : { w, h: isCompact(w) ? 700 : 680 })), first ? 0 : 150);
+      first = false;
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      clearTimeout(timer);
+    };
   }, []);
 
   const pos = useMemo(() => (size ? layout(nodes, edges, size.w, size.h) : null), [nodes, edges, size]);

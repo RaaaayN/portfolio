@@ -19,8 +19,6 @@ const copy = {
     languages: "Langues",
     hobbies: "En dehors du code",
     result: "Résultat :",
-    viewImage: "Voir la photo",
-    closeImage: "Fermer la photo",
     remote: "À distance",
     viewCert: "Voir le certificat",
     write: "Envoyer un message",
@@ -34,8 +32,6 @@ const copy = {
     languages: "Languages",
     hobbies: "Outside of code",
     result: "Result:",
-    viewImage: "View photo",
-    closeImage: "Close photo",
     remote: "Remote",
     viewCert: "View certificate",
     write: "Send a message",
@@ -46,7 +42,7 @@ export default function AboutPage() {
   const { language } = useLanguage();
   const profile = readProfile(language);
   const t = copy[language];
-  const timelineLabels = { resultLabel: t.result, viewImageLabel: t.viewImage, closeImageLabel: t.closeImage, remoteLabel: t.remote };
+  const timelineLabels = { resultLabel: t.result, remoteLabel: t.remote };
 
   return (
     <Container>

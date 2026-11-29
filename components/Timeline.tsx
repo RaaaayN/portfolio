@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
-import { X } from "lucide-react";
 
 interface SubRole {
   title: string;
@@ -21,17 +19,12 @@ interface TimelineItem {
   technologies?: string[];
   result?: string;
   photo_path?: string;
-  image_path?: string;
-  image_caption?: string;
   featured?: boolean;
 }
 
 interface TimelineProps {
   items: TimelineItem[];
   resultLabel?: string;
-  viewImageLabel?: string;
-  closeImageLabel?: string;
-  featuredLabel?: string;
   remoteLabel?: string;
   /** Tailwind class for the marker dot; matches the colors used in the home graph */
   marker?: string;
@@ -40,18 +33,12 @@ interface TimelineProps {
 export function Timeline({
   items,
   resultLabel = "Résultat :",
-  viewImageLabel = "Voir la photo",
-  closeImageLabel = "Fermer la photo",
   remoteLabel = "À distance",
   marker,
 }: TimelineProps) {
-  const [activeImage, setActiveImage] = useState<{ src: string; alt: string; caption?: string } | null>(null);
-
   return (
-    <>
-      <ol className="divide-y divide-rule/70">
+    <ol className="divide-y divide-rule/70">
         {items.map((item, index) => {
-          const altText = item.company ? `${item.title}, ${item.company}` : item.title;
           return (
             <li key={index} className="grid gap-4 py-7 first:pt-0 sm:grid-cols-[3rem_1fr]">
               <div className="hidden sm:block">
@@ -111,47 +98,10 @@ export function Timeline({
                 {item.technologies && item.technologies.length > 0 && (
                   <p className="mt-4 text-[15px] text-graphite">{item.technologies.join(", ")}</p>
                 )}
-
-                {item.image_path && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveImage({ src: item.image_path!, alt: altText, caption: item.image_caption })}
-                    className="link mt-3 text-[15px]"
-                  >
-                    {viewImageLabel}
-                  </button>
-                )}
               </div>
             </li>
           );
         })}
-      </ol>
-
-      {activeImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeImage.caption || activeImage.alt}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
-          onClick={() => setActiveImage(null)}
-        >
-          <div className="relative w-full max-w-4xl overflow-hidden rounded-md bg-paper" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setActiveImage(null)}
-              className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-md bg-paper text-ink"
-              aria-label={closeImageLabel}
-              autoFocus
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div className="relative h-[60vh] min-h-[320px] w-full bg-paper-deep">
-              <Image src={activeImage.src} alt={activeImage.alt} fill className="object-contain" sizes="(max-width: 768px) 100vw, 60vw" priority />
-            </div>
-            <p className="border-t border-rule p-4 text-[15px]">{activeImage.caption || activeImage.alt}</p>
-          </div>
-        </div>
-      )}
-    </>
+    </ol>
   );
 }

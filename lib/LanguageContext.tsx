@@ -35,34 +35,59 @@ function englishTitle(pathname: string): string | null {
   return pages[pathname] ? `${pages[pathname]} — ${suffix}` : null;
 }
 
+// Storage can throw (blocked cookies, some private modes): the language choice is a convenience, never a crash
+function readSaved(): string | null {
+  try {
+    return localStorage.getItem("language");
+  } catch {
+    return null;
+  }
+}
+function save(language: Language) {
+  try {
+    localStorage.setItem("language", language);
+  } catch {}
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("fr");
   const pathname = usePathname();
 
   // Saved choice first, otherwise the browser's language (anything but French gets English)
   useEffect(() => {
-    const saved = localStorage.getItem("language");
+    const saved = readSaved();
     if (saved === "en" || saved === "fr") setLanguage(saved);
     else if (!navigator.language.toLowerCase().startsWith("fr")) setLanguage("en");
   }, []);
 
-  const toggleLanguage = () =>
-    setLanguage((prev) => {
-      const next = prev === "fr" ? "en" : "fr";
-      localStorage.setItem("language", next);
-      return next;
-    });
+  const toggleLanguage = () => {
+    const next = language === "fr" ? "en" : "fr";
+    setLanguage(next);
+    save(next);
+  };
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
+  // Next writes the (French) route title whenever it likes; in English mode, put ours back each time
+  // and remember the latest French one so switching back restores the right page's title.
   useEffect(() => {
     const title = language === "en" ? englishTitle(pathname) : null;
     if (!title) return;
-    const french = document.title;
-    document.title = title;
+    let french = document.title;
+    const apply = () => {
+      if (document.title === title) return;
+      french = document.title;
+      document.title = title;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
     return () => {
+      // Next may have just written the new route's title; that record is still queued, and disconnect() drops it
+      if (observer.takeRecords().length && document.title !== title) french = document.title;
+      observer.disconnect();
       document.title = french;
     };
   }, [language, pathname]);
