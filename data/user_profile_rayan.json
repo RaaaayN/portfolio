@@ -356,7 +356,7 @@
     },
     {
       "id": "adit-search",
-      "short": "Moteur de recherche ADIT",
+      "short": "Recherche ADIT",
       "title": "Moteur de recherche sur des bulletins de l'ADIT",
       "description": [
         "Développement complet d'un moteur de recherche en Python appliqué à un corpus de bulletins ADIT, intégrant correction orthographique, lemmatisation, indexation inversée et interface graphique."

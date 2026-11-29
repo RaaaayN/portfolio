@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { UserProfile } from "@/lib/readProfile";
 
-type Kind = "exp" | "proj" | "tech";
+type Kind = "me" | "exp" | "proj" | "tech";
 
 interface Item {
   id: string;
@@ -60,133 +60,117 @@ function buildGraph(profile: UserProfile) {
     for (const t of new Set(it.techs.map(normTech))) usage.set(t, [...(usage.get(t) ?? []), it.id]);
   }
 
+  // Only technologies shared by two or more items become nodes; one-off ones are listed in the panel
+  const shared = [...usage.entries()].filter(([, ids]) => ids.length > 1);
+  // "me" (the photo) is last so it is drawn on top; it links to each experience
   const nodes: GNode[] = [
     ...items.map((it) => ({ id: it.id, kind: it.kind, label: it.label, shared: true, item: it })),
-    ...[...usage.entries()].map(([t, ids]) => ({ id: `tech-${t}`, kind: "tech" as const, label: t, shared: ids.length > 1 })),
+    ...shared.map(([t]) => ({ id: `tech-${t}`, kind: "tech" as const, label: t, shared: true })),
+    { id: "me", kind: "me", label: profile.name, shared: true },
   ];
-  const edges: [string, string][] = [...usage.entries()].flatMap(([t, ids]) => ids.map((id) => [id, `tech-${t}`] as [string, string]));
+  const edges: [string, string][] = [
+    ...items.filter((it) => it.kind === "exp").map((it) => ["me", it.id] as [string, string]),
+    ...shared.flatMap(([t, ids]) => ids.map((id) => [id, `tech-${t}`] as [string, string])),
+  ];
   return { nodes, edges, usage, items };
 }
 
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// Narrow screens: technology labels only appear around the selected point
+// Narrow screens: everything on one side of the photo, technology labels only around the selection
 const isCompact = (w: number) => w < 520;
-const labelWidth = (nd: GNode) => nd.label.length * (nd.kind === "tech" ? 6.6 : 7.8) + 18;
-// Put the label on the right unless it would run past the edge
-const labelOnRight = (x: number, nd: GNode, w: number) => x + labelWidth(nd) < w - 4;
+const isItem = (nd: GNode) => nd.kind === "exp" || nd.kind === "proj";
+const meRadius = (w: number) => (isCompact(w) ? 28 : 40);
+// x of the middle column (photo, experiences): page centre, or the left edge on narrow screens
+const centreX = (w: number) => (isCompact(w) ? meRadius(w) + 24 : w / 2);
+const LABEL_GAP = 7;
 
-// ponytail: naive O(n²) force layout, run once per size. Fine for ~70 nodes; swap for d3-force past a few hundred.
-function layout(nodes: GNode[], edges: [string, string][], w: number, h: number) {
-  const rand = mulberry32(11);
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+// Real text width in the page font (canvas), with a rough fallback
+function textWidth(text: string, px: number, weight: number) {
+  if (measureCtx === undefined) measureCtx = document.createElement("canvas").getContext("2d");
+  if (!measureCtx) return text.length * px * 0.56;
+  measureCtx.font = `${weight} ${px}px ${getComputedStyle(document.body).fontFamily}`;
+  return measureCtx.measureText(text).width;
+}
+const labelWidth = (nd: GNode) => (isItem(nd) ? textWidth(nd.label, 14, 600) : textWidth(nd.label, 12, 400));
+
+type Pt = { x: number; y: number };
+
+/**
+ * Structured layout: the photo in the middle with the experiences around it, then on each side a
+ * column of shared technologies and an outer column of projects whose labels point outwards.
+ * Sides and vertical order come from barycentric sweeps (each node aims for the average position
+ * of its neighbours, then every column is re-spaced evenly), which keeps edge crossings low.
+ */
+function layout(nodes: GNode[], edges: [string, string][], w: number, h: number): Pt[] {
+  const compact = isCompact(w);
+  const cx = centreX(w);
+  const cy = h / 2;
+  const half = compact ? w - cx : w / 2; // room available on a side
+  const R = meRadius(w);
+  const out: Pt[] = nodes.map(() => ({ x: cx, y: cy }));
   const idx = new Map(nodes.map((n, i) => [n.id, i]));
-  const n = nodes.length;
-  const x = new Float64Array(n);
-  const y = new Float64Array(n);
-  const q = nodes.map((nd) => (nd.kind !== "tech" ? 2.6 : nd.shared ? 1.3 : 0.5));
-  const items = nodes.filter((nd) => nd.kind !== "tech");
+  const nbrs: number[][] = nodes.map(() => []);
+  for (const [a, b] of edges) {
+    const i = idx.get(a)!;
+    const j = idx.get(b)!;
+    nbrs[i].push(j);
+    nbrs[j].push(i);
+  }
+  const ofKind = (k: Kind) => nodes.map((n, i) => (n.kind === k ? i : -1)).filter((i) => i >= 0);
+  const exps = ofKind("exp");
+  const projs = ofKind("proj");
+  // A technology used by a large share of items (Python) sits in the middle column, so its links fan out to both sides
+  const itemCount = exps.length + projs.length;
+  const isHub = (i: number) => nbrs[i].length > itemCount * 0.4;
+  const hubs = ofKind("tech").filter(isHub);
+  const techs = ofKind("tech").filter((i) => !isHub(i));
 
-  items.forEach((nd, k) => {
-    const a = (k / items.length) * Math.PI * 2;
-    x[idx.get(nd.id)!] = Math.cos(a) * 200;
-    y[idx.get(nd.id)!] = Math.sin(a) * 200;
+  // Column offsets from the centre. On desktop the project labels must fit between node and edge.
+  const longest = Math.max(0, ...projs.map((i) => labelWidth(nodes[i])));
+  const fit = Math.min(half * 0.72, half - longest - LABEL_GAP - 18);
+  const projX = compact ? fit : Math.max(half * 0.42, fit);
+  const techX = (projX + R + 22) / 2;
+  const spreadP = h / 2 - 26;
+  const spreadT = spreadP * 0.84;
+
+  // Experiences (then hubs) around the photo, alternately above and below, nudged sideways so no edge crosses a node
+  [...exps, ...hubs].forEach((i, k) => {
+    const level = Math.floor(k / 2);
+    const dir = k % 2 === 0 ? -1 : 1;
+    const dx = exps.length + hubs.length > 2 ? (level % 2 === 0 ? -24 : 24) : 0;
+    out[i] = { x: cx + dx, y: cy + dir * (R + 52 + level * 64) };
   });
-  const links = edges.map(([a, b]) => [idx.get(a)!, idx.get(b)!]);
-  const deg = new Array(n).fill(0);
-  for (const [a, b] of links) {
-    deg[a]++;
-    deg[b]++;
-  }
-  nodes.forEach((nd, i) => {
-    if (nd.kind !== "tech") return;
-    const parents = links.filter(([, b]) => b === i).map(([a]) => a);
-    x[i] = parents.reduce((s, p) => s + x[p], 0) / parents.length + (rand() - 0.5) * 40;
-    y[i] = parents.reduce((s, p) => s + y[p], 0) / parents.length + (rand() - 0.5) * 40;
-  });
 
-  const iters = 350;
-  for (let it = 0; it < iters; it++) {
-    const cool = 1 - (it / iters) * 0.9;
-    const fx = new Float64Array(n);
-    const fy = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        const dx = x[i] - x[j];
-        const dy = y[i] - y[j];
-        const d2 = Math.max(dx * dx + dy * dy, 25);
-        const d = Math.sqrt(d2);
-        const f = (900 * q[i] * q[j]) / d2;
-        fx[i] += (dx / d) * f;
-        fy[i] += (dy / d) * f;
-        fx[j] -= (dx / d) * f;
-        fy[j] -= (dy / d) * f;
-      }
-    }
-    for (const [a, b] of links) {
-      const dx = x[b] - x[a];
-      const dy = y[b] - y[a];
-      const d = Math.max(Math.hypot(dx, dy), 0.01);
-      const L = nodes[b].shared ? 110 : 40;
-      // Weaker springs on hubs (Python links most items) so they don't pull everything into one knot
-      const f = ((d - L) * 0.07) / Math.min(deg[a], deg[b]);
-      fx[a] += (dx / d) * f;
-      fy[a] += (dy / d) * f;
-      fx[b] -= (dx / d) * f;
-      fy[b] -= (dy / d) * f;
-    }
-    for (let i = 0; i < n; i++) {
-      fx[i] -= x[i] * 0.012;
-      fy[i] -= y[i] * 0.012 * (w / h);
-      x[i] += Math.max(-12, Math.min(12, fx[i])) * cool;
-      y[i] += Math.max(-12, Math.min(12, fy[i])) * cool;
-    }
-  }
-
-  // Fit the result into the box, leaving room for labels on the sides
-  const padX = Math.min(90, w * 0.16);
-  const padY = 28;
-  const minX = Math.min(...x), maxX = Math.max(...x), minY = Math.min(...y), maxY = Math.max(...y);
-  const sx = (w - padX * 2) / (maxX - minX || 1);
-  const sy = (h - padY * 2) / (maxY - minY || 1);
-  const out = nodes.map((_, i) => ({ x: padX + (x[i] - minX) * sx, y: padY + (y[i] - minY) * sy }));
-
-  // Nudge always-visible labels apart vertically so they don't overprint each other
-  const labeled = nodes.map((nd, i) => i).filter((i) => nodes[i].kind !== "tech" || (nodes[i].shared && !isCompact(w)));
-  // A label that fits on neither side: slide its node inward until it fits on the left
-  for (const i of labeled) {
-    const lw = labelWidth(nodes[i]);
-    if (!labelOnRight(out[i].x, nodes[i], w) && out[i].x - lw < 0) out[i].x = Math.min(lw, w - 12);
-  }
-  const box = (i: number) => {
-    const wLabel = labelWidth(nodes[i]);
-    return labelOnRight(out[i].x, nodes[i], w) ? [out[i].x - 8, out[i].x + wLabel] : [out[i].x - wLabel, out[i].x + 8];
+  // One column: nodes keep their order, spread evenly in height and bent slightly like a bracket
+  const column = (list: number[], side: -1 | 1, x0: number, spread: number) =>
+    list.forEach((i, k) => {
+      const t = list.length === 1 ? 0 : -1 + (2 * k + 1) / list.length;
+      out[i] = { x: cx + side * x0 * (1 - 0.22 * (1 - Math.sqrt(1 - t * t))), y: cy + t * spread };
+    });
+  // Split into left/right halves by wanted x, then order each half by wanted y
+  const assign = (list: number[], want: Pt[], x0: number, spread: number) => {
+    if (compact) return column([...list].sort((a, b) => want[a].y - want[b].y), 1, x0, spread);
+    const byX = [...list].sort((a, b) => want[a].x - want[b].x);
+    const left = byX.slice(0, Math.floor(list.length / 2));
+    const right = byX.slice(left.length);
+    const byY = (a: number, b: number) => want[a].y - want[b].y;
+    column(left.sort(byY), -1, x0, spread);
+    column(right.sort(byY), 1, x0, spread);
   };
-  for (let pass = 0; pass < 60; pass++) {
-    let moved = false;
-    for (const i of labeled) {
-      for (const j of labeled) {
-        if (j <= i) continue;
-        const [a0, a1] = box(i);
-        const [b0, b1] = box(j);
-        const dy = out[j].y - out[i].y;
-        if (a0 < b1 && b0 < a1 && Math.abs(dy) < 20) {
-          const push = (20 - Math.abs(dy)) / 2 + 0.5;
-          const s = dy >= 0 ? 1 : -1;
-          out[i].y = Math.max(padY, Math.min(h - padY, out[i].y - s * push));
-          out[j].y = Math.max(padY, Math.min(h - padY, out[j].y + s * push));
-          moved = true;
-        }
-      }
-    }
-    if (!moved) break;
+  const barycentre = (i: number): Pt => {
+    const ps = nbrs[i].filter((j) => nodes[j].kind !== "me").map((j) => out[j]);
+    if (!ps.length) return out[i];
+    return { x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: ps.reduce((s, p) => s + p.y, 0) / ps.length };
+  };
+
+  // Start with projects alternating sides in data order, then sweep
+  projs.forEach((i, k) => (out[i] = { x: cx + (k % 2 ? 1 : -1), y: k }));
+  assign(projs, out, projX, spreadP);
+  for (let sweep = 0; sweep < 30; sweep++) {
+    const wantT = out.map((p, i) => (nodes[i].kind === "tech" ? barycentre(i) : p));
+    assign(techs, wantT, techX, spreadT);
+    const wantP = out.map((p, i) => (nodes[i].kind === "proj" ? barycentre(i) : p));
+    assign(projs, wantP, projX, spreadP);
   }
   return out;
 }
@@ -198,6 +182,8 @@ const copy = {
     exp: "Expérience",
     proj: "Projet",
     tech: "Technologie",
+    me: "Profil",
+    openMe: "Voir le parcours complet",
     usedIn: (n: number) => `Utilisée dans ${n} ${n > 1 ? "expériences et projets" : "élément"} :`,
     openExp: "Voir le parcours",
     openProj: "Voir le projet",
@@ -209,6 +195,8 @@ const copy = {
     exp: "Experience",
     proj: "Project",
     tech: "Technology",
+    me: "Profile",
+    openMe: "See full background",
     usedIn: (n: number) => `Used in ${n} ${n > 1 ? "roles and projects" : "item"}:`,
     openExp: "See background",
     openProj: "See project",
@@ -218,6 +206,7 @@ const copy = {
 
 export function KnowledgeGraph({ profile, language }: { profile: UserProfile; language: "fr" | "en" }) {
   const t = copy[language];
+  const photo = "/images/avatar.jpg";
   const { nodes, edges, usage, items } = useMemo(() => buildGraph(profile), [profile]);
   const boxRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -235,7 +224,7 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
     const ro = new ResizeObserver(([entry]) => {
       const w = Math.round(entry.contentRect.width);
       clearTimeout(timer);
-      timer = setTimeout(() => setSize((s) => (s?.w === w ? s : { w, h: isCompact(w) ? 700 : 680 })), first ? 0 : 150);
+      timer = setTimeout(() => setSize((s) => (s?.w === w ? s : { w, h: isCompact(w) ? 680 : 640 })), first ? 0 : 150);
       first = false;
     });
     ro.observe(el);
@@ -259,7 +248,8 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
   }, [focus, edges]);
 
   const sel = nodes[index.get(selected) ?? 0];
-  const order = useMemo(() => nodes.filter((n) => n.kind !== "tech" || n.shared).map((n) => n.id), [nodes]);
+  // Keyboard order: the photo first, then experiences, projects and shared technologies
+  const order = useMemo(() => ["me", ...nodes.filter((n) => n.kind !== "me" && (n.kind !== "tech" || n.shared)).map((n) => n.id)], [nodes]);
 
   // On narrow screens the panel sits below a tall graph: bring it into view after a tap
   const revealPanel = () => {
@@ -312,21 +302,29 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
   return (
     <>
       <div style={{ gridArea: "graph" }} className="min-w-0">
-        <div ref={boxRef} className="relative h-[700px] w-full min-[520px]:h-[680px]">
+        <div ref={boxRef} className="relative h-[680px] w-full min-[520px]:h-[640px]">
           {pos && size && (
             <svg width={size.w} height={size.h} role="group" aria-label={t.aria} className="absolute inset-0 overflow-visible">
+              <defs>
+                <clipPath id="kg-photo">
+                  <circle r={meRadius(size.w)} />
+                </clipPath>
+              </defs>
               <g>
                 {edges.map(([a, b], i) => {
                   const pa = pos[index.get(a)!];
                   const pb = pos[index.get(b)!];
                   const on = a === focus || b === focus;
+                  // Horizontal S-curves between columns; the short photo-to-experience links stay straight
+                  const mx = (pa.x + pb.x) / 2;
+                  const d = Math.abs(pa.x - pb.x) < 40
+                    ? `M${pa.x},${pa.y}L${pb.x},${pb.y}`
+                    : `M${pa.x},${pa.y}C${mx},${pa.y} ${mx},${pb.y} ${pb.x},${pb.y}`;
                   return (
-                    <line
+                    <path
                       key={`${a}|${b}`}
-                      x1={pa.x}
-                      y1={pa.y}
-                      x2={pb.x}
-                      y2={pb.y}
+                      d={d}
+                      fill="none"
                       pathLength={1}
                       className="kg-edge"
                       style={{ ["--i" as string]: i, transition: "stroke 150ms, opacity 150ms" }}
@@ -341,28 +339,68 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
                 {nodes.map((nd, i) => {
                   const p = pos[i];
                   const dim = !near.has(nd.id);
-                  const isItem = nd.kind !== "tech";
-                  const showLabel = isItem || (nd.shared && (!isCompact(size.w) || near.has(nd.id)));
-                  const r = nd.kind === "exp" ? 9 : nd.kind === "proj" ? 7.5 : nd.shared ? 4.5 : 2.5;
-                  const right = labelOnRight(p.x, nd, size.w);
-                  const fill = nd.kind === "exp" ? "#1F4FD8" : nd.kind === "proj" ? "#F2600C" : nd.shared ? "#EEF0EC" : "#8A9089";
-                  const clickable = isItem || nd.shared;
+                  if (nd.kind === "me") {
+                    const R = meRadius(size.w);
+                    const on = selected === nd.id || hovered === nd.id;
+                    return (
+                      <g key={nd.id} transform={`translate(${p.x} ${p.y})`} {...interact(nd.id)} aria-label={nd.label}>
+                        <g className="kg-node" style={{ ["--i" as string]: 0, opacity: dim ? 0.55 : 1, transition: "opacity 150ms" }}>
+                          <circle r={R + 3} fill="#EEF0EC" />
+                          {/* White studio background multiplied into the page colour */}
+                          <image
+                            href={photo}
+                            x={-R}
+                            y={-R}
+                            width={2 * R}
+                            height={2 * R}
+                            preserveAspectRatio="xMidYMid slice"
+                            clipPath="url(#kg-photo)"
+                            style={{ mixBlendMode: "multiply" }}
+                          />
+                          <circle r={R} fill="none" stroke="#1C1F24" strokeWidth={on ? 2 : 1.25} />
+                          {on && <circle r={R + 6} fill="none" stroke="#1C1F24" strokeWidth={1.5} />}
+                        </g>
+                      </g>
+                    );
+                  }
+                  const item = isItem(nd);
+                  const compact = isCompact(size.w);
+                  const r = nd.kind === "exp" ? 9 : nd.kind === "proj" ? 7.5 : 4.5;
+                  const fill = nd.kind === "exp" ? "#1F4FD8" : nd.kind === "proj" ? "#F2600C" : "#EEF0EC";
+                  // Experiences: label above/below. Technologies: above. Projects: outwards, or inwards if it can't fit.
+                  let label: { x: number; y: number; anchor: "start" | "middle" | "end" } | null = null;
+                  // Centred labels slide sideways just enough to stay inside the frame
+                  const centred = (y: number) => {
+                    const halfW = labelWidth(nd) / 2 + 2;
+                    const x = Math.min(Math.max(0, halfW - p.x), size.w - halfW - p.x);
+                    return { x, y, anchor: "middle" as const };
+                  };
+                  if (nd.kind === "exp") {
+                    label = centred(p.y < size.h / 2 ? -(r + 8) : r + 17);
+                  } else if (nd.kind === "tech") {
+                    if (!compact || near.has(nd.id)) label = centred(-(r + 6));
+                  } else {
+                    const outward = p.x >= centreX(size.w) ? 1 : -1;
+                    const room = outward === 1 ? size.w - p.x : p.x;
+                    const dir = room >= r + LABEL_GAP + labelWidth(nd) + 2 ? outward : -outward;
+                    label = { x: dir * (r + LABEL_GAP), y: 4.5, anchor: dir === 1 ? "start" : "end" };
+                  }
                   return (
-                    <g key={nd.id} transform={`translate(${p.x} ${p.y})`} {...(clickable ? interact(nd.id) : { "aria-hidden": true })} aria-label={clickable ? nd.label : undefined}>
+                    <g key={nd.id} transform={`translate(${p.x} ${p.y})`} {...interact(nd.id)} aria-label={nd.label}>
                       <g className="kg-node" style={{ ["--i" as string]: i, opacity: dim ? 0.28 : 1, transition: "opacity 150ms" }}>
-                        {clickable && <circle r={16} fill="transparent" />}
-                        {(selected === nd.id || hovered === nd.id) && clickable && (
+                        <circle r={16} fill="transparent" />
+                        {(selected === nd.id || hovered === nd.id) && (
                           <circle r={r + 5} fill="none" stroke="#1C1F24" strokeWidth={1.5} />
                         )}
-                        <circle r={r} fill={fill} stroke={nd.kind === "tech" && nd.shared ? "#1C1F24" : "none"} strokeWidth={1.4} />
-                        {showLabel && (
+                        <circle r={r} fill={fill} stroke={nd.kind === "tech" ? "#1C1F24" : "none"} strokeWidth={1.4} />
+                        {label && (
                           <text
-                            x={right ? r + 7 : -(r + 7)}
-                            y={4}
-                            textAnchor={right ? "start" : "end"}
-                            fontSize={isItem ? 14 : 12}
-                            fontWeight={isItem ? 600 : 400}
-                            fill={isItem ? "#1C1F24" : "#5B6169"}
+                            x={label.x}
+                            y={label.y}
+                            textAnchor={label.anchor}
+                            fontSize={item ? 14 : 12}
+                            fontWeight={item ? 600 : 400}
+                            fill={item ? "#1C1F24" : "#5B6169"}
                             paintOrder="stroke"
                             stroke="#EEF0EC"
                             strokeWidth={4}
@@ -401,6 +439,16 @@ export function KnowledgeGraph({ profile, language }: { profile: UserProfile; la
             {sel.item.techs.length > 0 && <p className="mt-3 text-[15px] text-graphite">{sel.item.techs.join(", ")}</p>}
             <Link href={sel.item.href as any} className="link mt-4 inline-block text-[15px] font-medium">
               {sel.kind === "exp" ? t.openExp : t.openProj}
+            </Link>
+          </div>
+        ) : sel?.kind === "me" ? (
+          <div>
+            <p className="text-[14px] text-graphite">{t.me}</p>
+            <p className="mt-2 text-[1.5rem] font-bold leading-tight tracking-[-0.02em]">{profile.name}</p>
+            {profile.hero?.subtitle && <p className="mt-1 text-graphite">{profile.hero.subtitle.split("·")[0].trim()}</p>}
+            <p className="mt-3 max-w-[60ch] text-[15px]">{profile.bio}</p>
+            <Link href="/about" className="link mt-4 inline-block text-[15px] font-medium">
+              {t.openMe}
             </Link>
           </div>
         ) : sel ? (
