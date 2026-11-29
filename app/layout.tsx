@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s | Rayan Barreddine",
   },
   description:
-    "Rayan Barreddine, étudiant ingénieur informatique à l'UTC (Université de Technologie de Compiègne), spécialisé en IA & Data. AI Researcher chez Histia (Station F, Paris). Expérience en agents IA, pipelines data, RAG, LangGraph, LangChain, PydanticAI, FalkorDB. Recherche stage ML/LLM Ingénieur février 2027.",
+    "Rayan Barreddine, étudiant ingénieur informatique à l'UTC (Université de Technologie de Compiègne), spécialisé en IA & Data. Ex-AI Researcher chez Histia (Station F, Paris). Expérience en agents IA, pipelines data, RAG, LangGraph, LangChain, PydanticAI, FalkorDB. Recherche stage ML/LLM Ingénieur février 2027.",
   keywords: [
     "Rayan Barreddine",
     "Rayan B.",
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     siteName: "Rayan Barreddine — Portfolio",
     title: "Rayan Barreddine — Ingénieur IA & Data | UTC",
     description:
-      "Rayan Barreddine, ingénieur informatique UTC, AI Researcher chez Histia (Station F, Paris). Spécialisé en agents IA, LLM/RAG, pipelines data et graphes de connaissances.",
+      "Rayan Barreddine, ingénieur informatique UTC, ex-AI Researcher chez Histia (Station F, Paris). Spécialisé en agents IA, LLM/RAG, pipelines data et graphes de connaissances.",
     images: [
       {
         url: "/images/1.png",
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Rayan Barreddine — Ingénieur IA & Data | UTC",
     description:
-      "Rayan Barreddine, ingénieur informatique UTC, AI Researcher chez Histia (Station F, Paris). Spécialisé en agents IA, LLM/RAG, pipelines data.",
+      "Rayan Barreddine, ingénieur informatique UTC, ex-AI Researcher chez Histia (Station F, Paris). Spécialisé en agents IA, LLM/RAG, pipelines data.",
     images: ["/images/1.png"],
   },
   robots: {
@@ -116,16 +116,6 @@ const jsonLd = {
     "https://github.com/RaaaayN",
   ],
   jobTitle: "Ingénieur IA & Data",
-  worksFor: {
-    "@type": "Organization",
-    name: "Histia",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Paris",
-      addressRegion: "Île-de-France",
-      addressCountry: "FR",
-    },
-  },
   alumniOf: {
     "@type": "EducationalOrganization",
     name: "Université de Technologie de Compiègne",
@@ -154,7 +144,7 @@ const jsonLd = {
   ],
   email: profile.contact.email,
   description:
-    "Étudiant ingénieur en informatique à l'UTC, spécialisé en IA & Data. AI Researcher chez Histia. Expérience en agents IA, pipelines data, RAG et graphes de connaissances.",
+    "Étudiant ingénieur en informatique à l'UTC, spécialisé en IA & Data. Ex-AI Researcher chez Histia. Expérience en agents IA, pipelines data, RAG et graphes de connaissances.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
