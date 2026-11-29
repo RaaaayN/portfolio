@@ -80,6 +80,7 @@
   "projects": [
     {
       "id": "portfolio-site",
+      "short": "This portfolio",
       "title": "This wonderful portfolio site",
       "description": [
         "Development of this wonderful portfolio site presenting my career, skills, experiences and projects, with an intuitive, responsive and elegant interface.",
@@ -109,6 +110,7 @@
     },
     {
       "id": "hive-cpp",
+      "short": "Hive in C++",
       "title": "Hive board game in C++",
       "description": [
         "Developed the Hive board game in C++ with a robust object-oriented architecture.",
@@ -131,6 +133,7 @@
     },
     {
       "id": "adit-search",
+      "short": "ADIT search engine",
       "title": "Search engine for ADIT newsletters",
       "description": [
         "Designed and implemented a Python search engine for a corpus of ADIT newsletters, with spell checking, lemmatization, inverted indexing, and a graphical web interface."
@@ -152,6 +155,7 @@
     },
     {
       "id": "financial-prediction",
+      "short": "Market prediction",
       "title": "Financial market prediction tool",
       "description": [
         "Developed an intelligent portfolio management platform combining mathematical optimization, market prediction, and automated decisions based on user risk profiles."
@@ -175,6 +179,7 @@
     },
     {
       "id": "prediction-wallet",
+      "short": "Prediction Wallet",
       "title": "Prediction Wallet — AI Portfolio Rebalancing Agent",
       "description": [
         "Autonomous AI portfolio rebalancing agent using LangGraph and Claude/Gemini, able to monitor allocation drift, analyze market conditions, and trigger rebalancing actions."
@@ -201,6 +206,7 @@
     },
     {
       "id": "pokemon-rag",
+      "short": "RAG Pokémon",
       "title": "RAG Pokémon — Question-Answering with Enriched Retrieval",
       "description": [
         "RAG-based question-answering system on the Pokémon universe, combining PokeAPI, Poképédia, Gemini, and ChromaDB to handle factual, descriptive, and comparative queries."
@@ -228,6 +234,7 @@
     },
     {
       "id": "driving-school",
+      "short": "Driving school site",
       "title": "Driving school management site",
       "description": [
         "Built a full-stack PHP/MySQL web app for managing students, sessions, and registrations, equipped with a modern responsive interface."

@@ -3,75 +3,94 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --bg: #0a0a0f;
-    --fg: #f8f8ff;
-    --muted: #94a3b8;
-    --card: #111118;
-    --border: rgba(255, 255, 255, 0.08);
-    --accent: #7c3aed;
-    --accent-secondary: #06b6d4;
-  }
-
   * {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: #c7ccc4;
   }
 
   body {
-    background-color: #0a0a0f;
-    color: #f8f8ff;
+    background-color: #eef0ec;
+    color: #1c1f24;
     font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Dark scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: #0a0a0f; }
-  ::-webkit-scrollbar-thumb { background: #2d2d3d; border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+  ::selection {
+    background: #1f4fd8;
+    color: #eef0ec;
+  }
 
-  /* Selection */
-  ::selection { background: rgba(124, 58, 237, 0.3); color: #f8f8ff; }
+  :focus-visible {
+    outline: 2px solid #1f4fd8;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
 }
 
 @layer components {
-  .glass {
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-ink text-paper hover:bg-exp;
+  }
+  .btn-secondary {
+    @apply btn border border-ink/25 text-ink hover:border-ink;
+  }
+  .link {
+    @apply underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink;
+  }
+  .field {
+    @apply w-full rounded-md border border-rule bg-paper px-4 py-3 text-ink placeholder:text-graphite/70 focus:border-exp focus:outline-none;
+  }
+  .dot {
+    @apply inline-block h-2.5 w-2.5 shrink-0 rounded-full;
   }
 
-  .glass-strong {
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+  /* Home: intro + graph + selection panel */
+  .hero-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-areas: "intro" "graph" "panel";
+  }
+  @media (min-width: 1024px) {
+    .hero-grid {
+      column-gap: 3rem;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "intro graph" "panel graph";
+    }
   }
 
-  .gradient-text {
-    background: linear-gradient(135deg, #ffffff 0%, rgba(255,255,255,0.6) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  /* The one load moment: nodes appear, then edges draw between them */
+  .kg-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: kg-pop 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 14ms);
   }
-
-  .gradient-text-violet {
-    background: linear-gradient(135deg, #a78bfa 0%, #67e8f9 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .kg-edge {
+    stroke-dasharray: 1;
+    animation: kg-draw 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    animation-delay: calc(300ms + var(--i) * 5ms);
   }
-
-  /* Noise texture overlay */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
-    opacity: 0.025;
-    pointer-events: none;
-    z-index: 0;
+  @keyframes kg-pop {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes kg-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kg-node, .kg-edge { animation: none; }
   }
 }

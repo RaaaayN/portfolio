@@ -81,6 +81,7 @@
   "projects": [
     {
       "id": "portfolio-site",
+      "short": "Ce portfolio",
       "title": "Ce merveilleux site portfolio",
       "description": [
         "Développement de ce merveilleux site portfolio de présentation de mon parcours, compétences, expériences et projets, avec une interface intuitive, responsive et élégante.",
@@ -109,6 +110,7 @@
     },
     {
       "id": "hive-cpp",
+      "short": "Hive en C++",
       "title": "Jeu de société HIVE en C++",
       "description": [
         "Développement en C++ du jeu de société Hive avec une architecture orientée objet robuste.",
@@ -137,6 +139,7 @@
     },
     {
       "id": "adit-search",
+      "short": "Moteur de recherche ADIT",
       "title": "Moteur de recherche sur des bulletins de l'ADIT",
       "description": [
         "Développement complet d'un moteur de recherche en Python appliqué à un corpus de bulletins ADIT, intégrant correction orthographique, lemmatisation, indexation inversée et interface graphique."
@@ -164,6 +167,7 @@
     },
     {
       "id": "financial-prediction",
+      "short": "Prédiction de marchés",
       "title": "Outil de prédiction sur les marchés financiers",
       "description": [
         "Plateforme intelligente de gestion de portefeuille financier, combinant optimisation mathématique, prédiction des marchés et automatisation des décisions selon le profil de risque de l'utilisateur."
@@ -193,6 +197,7 @@
     },
     {
       "id": "prediction-wallet",
+      "short": "Prediction Wallet",
       "title": "Prediction Wallet — Agent IA de rebalancing de portefeuille",
       "description": [
         "Agent IA autonome de rebalancing de portefeuille utilisant LangGraph et Claude/Gemini, capable de surveiller les écarts d'allocation, d'analyser l'état du marché et de déclencher des actions de rééquilibrage."
@@ -219,6 +224,7 @@
     },
     {
       "id": "pokemon-rag",
+      "short": "RAG Pokémon",
       "title": "RAG Pokémon — Système de QA avec récupération enrichie",
       "description": [
         "Système de questions-réponses RAG sur l'univers Pokémon, combinant PokeAPI, Poképédia, Gemini et ChromaDB pour traiter des requêtes factuelles, descriptives et comparatives."
@@ -246,6 +252,7 @@
     },
     {
       "id": "driving-school",
+      "short": "Site d'auto-école",
       "title": "Site de gestion d'auto-école",
       "description": [
         "Application web PHP/MySQL complète pour la gestion des élèves, séances et inscriptions avec interface moderne."

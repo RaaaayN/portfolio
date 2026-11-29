@@ -23,6 +23,7 @@ export interface UserProfile {
   projects: {
     id: string;
     title: string;
+    short?: string;
     description: string | string[];
     details: string;
     technologies: string[];
