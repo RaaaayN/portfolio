@@ -26,40 +26,40 @@ const normalizeDescription = (description: string | string[]): string =>
     ? description.map(line => `- ${line}`).join('\n')
     : description;
 
+export type ChatLang = 'fr' | 'en';
+
+const LABELS = {
+  fr: { name: 'Nom', title: 'Titre', about: 'À propos', project: 'Projet', location: 'Lieu', period: 'Période', at: 'chez', result: 'Résultat', languages: 'Langues', hobbies: "Centres d'intérêt" },
+  en: { name: 'Name', title: 'Title', about: 'About', project: 'Project', location: 'Location', period: 'Period', at: 'at', result: 'Result', languages: 'Languages', hobbies: 'Interests' },
+};
+
 export class RAGSystem {
   private genAI: GoogleGenerativeAI;
   private documents: Document[] = [];
-  private isInitialized = false;
+  // One document index per language, built on first use
+  private indexes: Partial<Record<ChatLang, Document[]>> = {};
   private profile: UserProfile | null = null;
 
   constructor() {
     this.genAI = new GoogleGenerativeAI(geminiConfig.apiKey);
   }
 
-  // Initialiser le système RAG avec les données du profil
-  async initialize(): Promise<void> {
-    if (this.isInitialized) return;
-
-    try {
-      const profile = readProfile();
-      this.profile = profile;
-      this.documents = this.createDocumentsFromProfile(profile);
-      this.isInitialized = true;
-      console.log(`✅ RAG System initialisé avec ${this.documents.length} documents`);
-    } catch (error) {
-      console.error('❌ Erreur lors de l\'initialisation du RAG:', error);
-      throw error;
-    }
+  // Charger le profil et l'index de la langue demandée.
+  // Synchrone exprès : l'instance est partagée entre requêtes, aucun await entre le chargement et la recherche.
+  initialize(lang: ChatLang = 'fr'): void {
+    this.profile = readProfile(lang);
+    this.documents = this.indexes[lang] ??= this.createDocumentsFromProfile(this.profile, lang);
   }
 
   // Créer des documents à partir du profil utilisateur
-  private createDocumentsFromProfile(profile: UserProfile): Document[] {
+  private createDocumentsFromProfile(profile: UserProfile, lang: ChatLang): Document[] {
+    const L = LABELS[lang];
     const documents: Document[] = [];
 
     // Document principal du profil
     documents.push({
       id: 'profile-main',
-      content: `Nom: ${profile.name}\nTitre: ${profile.title}\nBio: ${profile.bio}\nÀ propos: ${profile.about}`,
+      content: `${L.name}: ${profile.name}\n${L.title}: ${profile.title}\nBio: ${profile.bio}\n${L.about}: ${profile.about}`,
       metadata: { type: 'profile', title: 'Profil principal' }
     });
 
@@ -80,7 +80,7 @@ export class RAGSystem {
     profile.projects.forEach((project, index) => {
       documents.push({
         id: `project-${index}`,
-        content: `Projet: ${project.title}\nDescription: ${normalizeDescription(project.description)}\nTechnologies: ${project.technologies.join(', ')}${project.location ? `\nLieu: ${project.location}` : ''}${project.period ? `\nPériode: ${project.period}` : ''}${project.github ? `\nGitHub: ${project.github}` : ''}${project.live ? `\nSite: ${project.live}` : ''}`,
+        content: `${L.project}: ${project.title}\nDescription: ${normalizeDescription(project.description)}\nTechnologies: ${project.technologies.join(', ')}${project.location ? `\n${L.location}: ${project.location}` : ''}${project.period ? `\n${L.period}: ${project.period}` : ''}${project.github ? `\nGitHub: ${project.github}` : ''}${project.live ? `\nSite: ${project.live}` : ''}`,
         metadata: { 
           type: 'project', 
           title: project.title,
@@ -93,7 +93,7 @@ export class RAGSystem {
     profile.experience.forEach((exp, index) => {
       documents.push({
         id: `exp-${index}`,
-        content: `${exp.title} chez ${exp.company || 'N/A'}\nPériode: ${exp.period}\nDescription: ${exp.description}${exp.result ? `\nRésultat: ${exp.result}` : ''}${exp.technologies ? `\nTechnologies: ${exp.technologies.join(', ')}` : ''}`,
+        content: `${exp.title} ${L.at} ${exp.company || 'N/A'}\n${L.period}: ${exp.period}\nDescription: ${normalizeDescription(exp.description)}${exp.result ? `\n${L.result}: ${exp.result}` : ''}${exp.technologies ? `\nTechnologies: ${exp.technologies.join(', ')}` : ''}`,
         metadata: { 
           type: 'experience', 
           title: exp.title,
@@ -106,7 +106,7 @@ export class RAGSystem {
     profile.education.forEach((edu, index) => {
       documents.push({
         id: `edu-${index}`,
-        content: `${edu.title} chez ${edu.company || 'N/A'}\nPériode: ${edu.period}\nDescription: ${normalizeDescription(edu.description)}${edu.technologies ? `\nTechnologies: ${edu.technologies.join(', ')}` : ''}`,
+        content: `${edu.title} ${L.at} ${edu.company || 'N/A'}\n${L.period}: ${edu.period}\nDescription: ${normalizeDescription(edu.description)}${edu.technologies ? `\nTechnologies: ${edu.technologies.join(', ')}` : ''}`,
         metadata: { 
           type: 'education', 
           title: edu.title,
@@ -136,7 +136,7 @@ export class RAGSystem {
       const languagesText = profile.languages.map(lang => `${lang.language} (${lang.level})`).join(', ');
       documents.push({
         id: 'languages',
-        content: `Langues: ${languagesText}`,
+        content: `${L.languages}: ${languagesText}`,
         metadata: { 
           type: 'language', 
           title: 'Langues',
@@ -149,7 +149,7 @@ export class RAGSystem {
     if (profile.hobbies && profile.hobbies.length > 0) {
       documents.push({
         id: 'hobbies',
-        content: `Centres d'intérêt: ${profile.hobbies.join(', ')}`,
+        content: `${L.hobbies}: ${profile.hobbies.join(', ')}`,
         metadata: { 
           type: 'hobby', 
           title: 'Centres d\'intérêt',
@@ -202,9 +202,9 @@ export class RAGSystem {
   }
 
   // Générer une réponse avec Gemini (avec fallback)
-  async generateResponse(query: string): Promise<string> {
+  async generateResponse(query: string, lang: ChatLang = 'fr'): Promise<string> {
     try {
-      await this.initialize();
+      this.initialize(lang);
 
       // Rechercher des documents pertinents
       const searchResults = this.searchDocuments(query, 3);
@@ -217,11 +217,11 @@ export class RAGSystem {
       // Vérifier si la clé API Gemini est configurée
       if (!geminiConfig.apiKey || geminiConfig.apiKey === 'your_gemini_api_key_here') {
         console.log('⚠️ Clé API Gemini non configurée, utilisation du fallback');
-        return this.generateFallbackResponse(query, searchResults);
+        return this.generateFallbackResponse(query, searchResults, lang);
       }
 
       // Essayer Gemini avec cascade de modèles
-      const profile = this.profile || readProfile();
+      const profile = readProfile(lang);
       const prompt = `Tu es l'assistant IA de ${profile.name}, ${profile.title}.
 Tu dois répondre uniquement aux questions concernant ${profile.name}, en te basant sur les informations suivantes :
 
@@ -240,6 +240,7 @@ INSTRUCTIONS :
 - Utilise les informations fournies pour donner des réponses précises
 - Si tu ne trouves pas d'information pertinente, dis-le poliment
 - Garde tes réponses concises (max 200 mots)
+- Réponds en ${lang === 'en' ? 'anglais' : 'français'}
 - Utilise un ton professionnel mais accessible
 
 REDIRECTION :
@@ -291,73 +292,62 @@ RÉPONSE :`;
 
       // Tous les modèles ont échoué
       console.warn('⚠️ Tous les modèles Gemini indisponibles, utilisation du fallback');
-      return this.generateFallbackResponse(query, searchResults);
+      return this.generateFallbackResponse(query, searchResults, lang);
 
     } catch (error) {
       console.error('❌ Erreur lors de la génération de la réponse:', error);
-      return 'Désolé, je rencontre un problème technique. Veuillez réessayer plus tard ou me contacter directement via la page contact.';
+      return lang === 'en'
+        ? "I can't answer right now. Try again in a moment, or write to Rayan from the contact page.\n\n[REDIRECT:contact]"
+        : "Je ne peux pas répondre pour le moment. Réessayez dans un instant, ou écrivez à Rayan depuis la page contact.\n\n[REDIRECT:contact]";
     }
   }
 
-  // Réponse de fallback basée sur les données
-  private generateFallbackResponse(query: string, searchResults: SearchResult[]): string {
-    const lowerQuery = query.toLowerCase();
-    
-    // Si on a des résultats de recherche, les utiliser
-    if (searchResults.length > 0) {
-      const bestMatch = searchResults[0];
-      const content = bestMatch.document.content;
-      
-      const profile = this.profile || readProfile();
-      // Réponses basées sur le type de document
-      if (bestMatch.document.metadata.type === 'profile') {
-        return `Basé sur le profil de ${profile.name} :\n\n${content}\n\nPour plus d'informations, n'hésitez pas à me poser des questions plus spécifiques ou à consulter la page contact.`;
-      }
+  // Réponse sans LLM (clé absente ou quota épuisé), construite à partir des données
+  private generateFallbackResponse(query: string, searchResults: SearchResult[], lang: ChatLang): string {
+    const q = query.toLowerCase();
+    const has = (...words: string[]) => words.some((w) => q.includes(w));
+    const profile = readProfile(lang);
+    const first = profile.name.split(' ')[0];
+    const en = lang === 'en';
 
-      if (bestMatch.document.metadata.type === 'project') {
-        return `Voici un projet de ${profile.name} :\n\n${content}\n\nIl a d'autres projets intéressants. Que souhaitez-vous savoir de plus ?`;
-      }
-
-      if (bestMatch.document.metadata.type === 'experience') {
-        return `Expérience de ${profile.name} :\n\n${content}\n\nIl a une expérience variée. Avez-vous des questions spécifiques ?`;
-      }
-
-      if (bestMatch.document.metadata.type === 'skill') {
-        return `Compétences de ${profile.name} :\n\n${content}\n\nIl maîtrise de nombreuses technologies. Voulez-vous en savoir plus sur un domaine particulier ?`;
-      }
+    // Explicit intents first: the search always returns something, so checking it
+    // first answered "how do I contact him?" with a random project.
+    if (has('contact', 'mail', 'téléphone', 'telephone', 'phone', 'joindre', 'reach', 'linkedin')) {
+      return en
+        ? `You can reach ${first} by email at ${profile.contact.email} or by phone at ${profile.contact.phone}. He is also on LinkedIn and GitHub.\n\n[REDIRECT:contact]`
+        : `Vous pouvez joindre ${first} par email à ${profile.contact.email} ou par téléphone au ${profile.contact.phone}. Il est aussi sur LinkedIn et GitHub.\n\n[REDIRECT:contact]`;
     }
-
-    // Réponses par mots-clés avec redirections
-    const profile = this.profile || readProfile();
-    if (lowerQuery.includes('parcours') || lowerQuery.includes('formation') || lowerQuery.includes('études')) {
+    if (has('parcours', 'formation', 'études', 'etudes', 'académique', 'background', 'education', 'studies', 'academic')) {
       return `${profile.about}\n\n[REDIRECT:about]`;
     }
-
-    if (lowerQuery.includes('compétences') || lowerQuery.includes('technologies') || lowerQuery.includes('langages')) {
-      const skills = profile.skills.map(s => s.category).join(', ');
-      return `${profile.name} maîtrise notamment : ${skills}.\n\n[REDIRECT:projects]`;
+    if (has('compétence', 'competence', 'technolog', 'langage', 'skill', 'stack')) {
+      const colon = en ? ':' : ' :';
+      const skills = profile.skills.map((s) => `${s.category}${colon} ${s.technologies.slice(0, 5).join(', ')}`).join('\n');
+      const intro = en ? `${first}'s main skills` : `Principales compétences de ${first}`;
+      return `${intro}${colon}\n${skills}\n\n[REDIRECT:about]`;
+    }
+    if (has('projet', 'project', 'réalisation')) {
+      const projects = profile.projects.filter((p) => p.featured).map((p) => p.short ?? p.title).join(', ');
+      return en
+        ? `Some of ${first}'s projects: ${projects}.\n\n[REDIRECT:projects]`
+        : `Parmi les projets de ${first} : ${projects}.\n\n[REDIRECT:projects]`;
+    }
+    if (has('expérience', 'experience', 'professionnel', 'travail', 'work', 'job')) {
+      const exp = profile.experience[0];
+      return en
+        ? `${first}'s most recent role: ${exp.title} at ${exp.company} (${exp.period}).\n\n[REDIRECT:about]`
+        : `Dernière expérience de ${first} : ${exp.title} chez ${exp.company} (${exp.period}).\n\n[REDIRECT:about]`;
     }
 
-    if (lowerQuery.includes('projets') || lowerQuery.includes('réalisations')) {
-      const projects = profile.projects.slice(0,3).map(p => p.title).join(', ');
-      return `Parmi ses projets : ${projects}.\n\n[REDIRECT:projects]`;
+    const best = searchResults[0];
+    if (best) {
+      return en
+        ? `Here is what I found about ${first}:\n\n${best.document.content}`
+        : `Voici ce que j'ai trouvé sur ${first} :\n\n${best.document.content}`;
     }
-
-    if (lowerQuery.includes('expérience') || lowerQuery.includes('professionnel') || lowerQuery.includes('travail')) {
-      const exp = profile.experience[0]?.title || 'une expérience notable';
-      return `${profile.name} a notamment été ${exp}.\n\n[REDIRECT:about]`;
-    }
-
-    if (lowerQuery.includes('contact') || lowerQuery.includes('email') || lowerQuery.includes('téléphone')) {
-      return `Vous pouvez contacter ${profile.name} par email à ${profile.contact.email} ou par téléphone au ${profile.contact.phone}. Il est également présent sur LinkedIn et GitHub.\n\n[REDIRECT:contact]`;
-    }
-
-    if (lowerQuery.includes('ia') || lowerQuery.includes('intelligence artificielle') || lowerQuery.includes('machine learning')) {
-      return `${profile.name.split(' ')[0]} est spécialisé en ${profile.skills[1]?.category || 'Intelligence Artificielle'}.`;
-    }
-
-    // Réponse par défaut
-    return `Je suis l'assistant de ${profile.name}, ${profile.title}. Je peux vous renseigner sur son parcours, ses compétences, ses projets, ou ses coordonnées. Que souhaitez-vous savoir ?`;
+    return en
+      ? `I'm ${profile.name}'s assistant. I can tell you about his background, skills, projects or how to reach him. What would you like to know?`
+      : `Je suis l'assistant de ${profile.name}. Je peux vous parler de son parcours, de ses compétences, de ses projets ou de la façon de le joindre. Que voulez-vous savoir ?`;
   }
 
   // Obtenir des suggestions de questions

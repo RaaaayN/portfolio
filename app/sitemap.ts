@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { readProfile } from "@/lib/readProfile";
+import { SITE_URL } from "@/lib/site";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://rayanbarreddine.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const profile = readProfile();

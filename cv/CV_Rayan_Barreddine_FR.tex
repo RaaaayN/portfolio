@@ -1,0 +1,130 @@
+%==============================================================================
+% CV - Rayan Barreddine (version generaliste, une page, francais)
+% Mise en page assortie a la lettre de motivation (Latin Modern, sobre).
+% Compilation : pdflatex CV_Rayan_Barreddine_FR.tex
+%==============================================================================
+
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[a4paper,top=1.3cm,bottom=1.2cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\frenchsetup{StandardItemLabels=true} % garde les puces standard avec babel-french
+\urlstyle{same}
+
+% Titres de section : petites capitales + filet
+\titleformat{\section}{\scshape\large}{}{0em}{}[\vspace{-7pt}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{11pt}{3pt}
+
+% Ligne d'en-tete d'une entree : titre + lieu, puis sous-titre + dates
+\newcommand{\entry}[4]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} & #2 \\
+    \textit{\small #3} & \textit{\small #4} \\
+  \end{tabularx}\vspace{-4pt}}
+% Projet : titre et technologies a gauche, date a droite
+\newcommand{\project}[3]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} {\small\,|\,\textit{#2}} & \textit{\small #3} \\
+  \end{tabularx}\vspace{-2pt}}
+\newenvironment{points}{\begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt,parsep=0pt,label=\textbullet]\small}{\end{itemize}\vspace{3pt}}
+
+\begin{document}
+
+%----------------------------------------------------------------------------- En-tete
+\begin{center}
+  {\Huge\scshape Rayan Barreddine}\\[4pt]
+  {\large Ingénieur informatique -- IA, Data \& Software}\\[3pt]
+  \small
+  Paris, France \,|\,
+  +33\,7\,82\,59\,80\,57 \,|\,
+  \href{mailto:rayan.barreddine@gmail.com}{\underline{rayan.barreddine@gmail.com}} \,|\,
+  \href{https://www.linkedin.com/in/rayan-barreddine/}{\underline{linkedin.com/in/rayan-barreddine}} \,|\,
+  \href{https://github.com/RaaaayN}{\underline{github.com/RaaaayN}}
+\end{center}
+\vspace{-4pt}
+
+{\small Étudiant-ingénieur à l'UTC en intelligence artificielle et science des données, avec une expérience de conception et de mise en production de systèmes \textbf{LLM} et data chez Histia, startup deeptech de Station F. Profil à l'interface du software engineering, du \textbf{machine learning} et de la data : je transforme un besoin en solution testée, mesurée et déployable.}
+
+%----------------------------------------------------------------------------- Experience
+\section{Expérience professionnelle}
+
+\entry{Histia}{Paris, Station F}
+      {Ingénieur IA, stage de 6 mois puis freelance}{Sept. 2025 -- juil. 2026}
+\begin{points}
+  \item Conçu et mis en production des \textbf{agents LLM} (Gemini, LiteLLM, PydanticAI, MCP) qui qualifient \textbf{plusieurs milliers de sources par mois} : \textbf{92\,\%} des champs critiques correctement extraits sur 2\,000 documents annotés.
+  \item Conçu un \textbf{graphe de connaissances} FalkorDB reliant plusieurs milliers d'entités : temps de qualification d'un dossier réduit de \textbf{plusieurs heures à moins de 5 minutes}.
+  \item Déployé l'outil chez plusieurs partenaires (\textbf{fonds d'investissement, incubateurs}), puis itéré sur leurs retours.
+\end{points}
+
+\entry{Junior UTC}{Compiègne}
+      {Chargé d'affaires et responsable des ressources humaines, Junior-Entreprise}{Juin 2024 -- sept. 2025}
+\begin{points}
+  \item Piloté \textbf{4 projets clients} du cadrage à la livraison, pour plus de \textbf{10\,000\,€ de chiffre d'affaires}, tous livrés dans les délais.
+  \item Transformé les besoins de 7 prospects en 5 propositions technico-commerciales ; 22 entretiens de staffing menés.
+\end{points}
+
+%----------------------------------------------------------------------------- Projets
+\section{Projets}
+
+\project{Priorisation explicable d'alertes anti-blanchiment}{Python, XGBoost, SHAP, FastAPI}{\href{https://github.com/RaaaayN/bnp-risk}{GitHub}}
+\begin{points}
+  \item Comparé régression logistique et \textbf{XGBoost} sur 120\,000 transactions synthétiques (split chronologique 70/15/15, sans fuite temporelle) : PR-AUC de \textbf{0,357} et \textbf{72,5\,\%} de rappel au seuil calibré.
+  \item Validé l'apport de l'historique de compte par ablation (+0,179 de PR-AUC) ; interface analyste avec explications \textbf{SHAP}, journal d'audit, tests pytest et CI GitHub Actions.
+\end{points}
+
+\project{Truth Decay Monitor}{Python, FastAPI, pgvector, Next.js}{\href{https://github.com/RaaaayN/cohere-decay-monitor}{GitHub}}
+\begin{points}
+  \item Détection d'affirmations contradictoires ou obsolètes dans une base documentaire : benchmark bilingue de 550 documents et 200 paires injectées, jeu de référence revu à la main.
+  \item Accuracy portée de 42,9\,\% (baseline sémantique naïve) à \textbf{85,7\,\% sans faux positif} grâce à une chaîne extraction, embeddings, reranking et classification.
+\end{points}
+
+\project{Assistant d'analyse documentaire}{Python, FastAPI, PostgreSQL, Docker}{\href{https://github.com/RaaaayN/bnp-regulation}{GitHub}}
+\begin{points}
+  \item Recherche BM25, comparaison de versions et vérification des citations, avec refus explicite quand les preuves manquent ; benchmark reproductible de 30 documents et 60 requêtes, 60 tests de non-régression au vert.
+\end{points}
+
+%----------------------------------------------------------------------------- Formation
+\section{Formation}
+
+\entry{Université de Technologie de Compiègne (UTC) -- Alliance Sorbonne Université}{Compiègne}
+      {Diplôme d'ingénieur en informatique, filière IA et science des données}{2023 -- 2027}
+\begin{points}
+  \item Machine learning, statistiques, bases de données, systèmes distribués, génie logiciel, systèmes multi-agents.
+\end{points}
+
+\entry{TU Ilmenau}{Ilmenau, Allemagne}
+      {Semestre d'échange Erasmus, cursus intégralement en anglais}{2026}
+\begin{points}
+  \item Advanced Deep Learning (Transformers, RNN, apprentissage auto-supervisé en \textbf{PyTorch} sur GPU), Causal Inference, Cloud Computing (service d'inférence sur \textbf{Kubernetes} tenant ses objectifs de latence p95/p99).
+\end{points}
+
+\entry{Lycée Louis Thuillier}{Amiens}
+      {Classes préparatoires aux grandes écoles, filière MP2I/MPI}{2021 -- 2023}
+\vspace{2pt}
+
+%----------------------------------------------------------------------------- Competences
+\section{Compétences et certifications}
+
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+  \textbf{Programmation} & Python, SQL, TypeScript, Bash, C, C++, Java, FastAPI, Git \\
+  \textbf{Data et ML} & pandas, NumPy, scikit-learn, XGBoost, PyTorch, SHAP \\
+  \textbf{IA générative} & LLM, RAG, agents, Gemini, Mistral, LiteLLM, PydanticAI, LangGraph, MCP, ChromaDB, RAGAS \\
+  \textbf{Infrastructure} & PostgreSQL, FalkorDB, Docker, Kubernetes, CI/CD (GitHub Actions), Prometheus, GCP, Linux \\
+  \textbf{Certifications} & Professional Scrum Product Owner I, Google Cloud Data Lakes and Warehouses \\
+  \textbf{Langues} & Français (natif), anglais (C1), allemand (B1) \\
+\end{tabularx}
+
+\end{document}

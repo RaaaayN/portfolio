@@ -1,0 +1,129 @@
+%==============================================================================
+% Resume - Rayan Barreddine (general version, one page, English)
+% Same layout as the French version (Latin Modern, plain).
+% Build: pdflatex CV_Rayan_Barreddine_EN.tex
+%==============================================================================
+
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[a4paper,top=1.3cm,bottom=1.2cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\urlstyle{same}
+
+% Section titles: small caps + rule
+\titleformat{\section}{\scshape\large}{}{0em}{}[\vspace{-7pt}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{11pt}{3pt}
+
+% Entry header: title + place, then subtitle + dates
+\newcommand{\entry}[4]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} & #2 \\
+    \textit{\small #3} & \textit{\small #4} \\
+  \end{tabularx}\vspace{-4pt}}
+% Project: title and stack on the left, date on the right
+\newcommand{\project}[3]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} {\small\,|\,\textit{#2}} & \textit{\small #3} \\
+  \end{tabularx}\vspace{-2pt}}
+\newenvironment{points}{\begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt,parsep=0pt,label=\textbullet]\small}{\end{itemize}\vspace{3pt}}
+
+\begin{document}
+
+%----------------------------------------------------------------------------- Header
+\begin{center}
+  {\Huge\scshape Rayan Barreddine}\\[4pt]
+  {\large Software Engineer -- AI \& Data}\\[3pt]
+  \small
+  Paris, France \,|\,
+  +33\,7\,82\,59\,80\,57 \,|\,
+  \href{mailto:rayan.barreddine@gmail.com}{\underline{rayan.barreddine@gmail.com}} \,|\,
+  \href{https://www.linkedin.com/in/rayan-barreddine/}{\underline{linkedin.com/in/rayan-barreddine}} \,|\,
+  \href{https://github.com/RaaaayN}{\underline{github.com/RaaaayN}}
+\end{center}
+\vspace{-4pt}
+
+{\small Engineering student at UTC specialising in artificial intelligence and data science, with experience designing and shipping \textbf{LLM} and data systems to production at Histia, a Station F deeptech startup. I work across software engineering, \textbf{machine learning} and data, turning a need into a solution that is tested, measured and deployable.}
+
+%----------------------------------------------------------------------------- Experience
+\section{Experience}
+
+\entry{Histia}{Paris, Station F}
+      {AI Engineer, 6-month internship then freelance}{Sept. 2025 -- July 2026}
+\begin{points}
+  \item Built and shipped to production \textbf{LLM agents} (Gemini, LiteLLM, PydanticAI, MCP) qualifying \textbf{several thousand sources per month}: \textbf{92\%} of critical fields correctly extracted over 2,000 annotated documents.
+  \item Designed a FalkorDB \textbf{knowledge graph} linking several thousand entities, cutting case qualification from \textbf{hours to under 5 minutes}.
+  \item Rolled the tool out to several partners (\textbf{investment funds, incubators}) and iterated on their feedback.
+\end{points}
+
+\entry{Junior UTC}{Compiègne, France}
+      {Account manager and HR lead, student-run consulting organisation}{June 2024 -- Sept. 2025}
+\begin{points}
+  \item Ran \textbf{4 client projects} from scoping to delivery for over \textbf{EUR 10,000 in revenue}, all delivered on time.
+  \item Turned the needs of 7 prospects into 5 technical and commercial proposals; ran 22 staffing interviews.
+\end{points}
+
+%----------------------------------------------------------------------------- Projects
+\section{Projects}
+
+\project{Explainable anti-money-laundering alert prioritisation}{Python, XGBoost, SHAP, FastAPI}{\href{https://github.com/RaaaayN/bnp-risk}{GitHub}}
+\begin{points}
+  \item Compared logistic regression and \textbf{XGBoost} on 120,000 synthetic transactions (chronological 70/15/15 split, leakage-free features): PR-AUC of \textbf{0.357} and \textbf{72.5\%} recall at the calibrated threshold.
+  \item Validated account-history features by ablation (+0.179 PR-AUC); analyst interface with \textbf{SHAP} explanations, audit log, pytest tests and GitHub Actions CI.
+\end{points}
+
+\project{Truth Decay Monitor}{Python, FastAPI, pgvector, Next.js}{\href{https://github.com/RaaaayN/cohere-decay-monitor}{GitHub}}
+\begin{points}
+  \item Detects contradictory or outdated claims in a document base: bilingual benchmark of 550 documents and 200 injected pairs, with a manually reviewed gold set.
+  \item Raised accuracy from 42.9\% (naive semantic baseline) to \textbf{85.7\% with zero false positives} using an extraction, embeddings, reranking and classification pipeline.
+\end{points}
+
+\project{Document analysis assistant}{Python, FastAPI, PostgreSQL, Docker}{\href{https://github.com/RaaaayN/bnp-regulation}{GitHub}}
+\begin{points}
+  \item BM25 search, version comparison and citation checking, with an explicit refusal when evidence is missing; reproducible benchmark of 30 documents and 60 queries, 60 regression tests passing.
+\end{points}
+
+%----------------------------------------------------------------------------- Education
+\section{Education}
+
+\entry{Université de Technologie de Compiègne (UTC) -- Alliance Sorbonne Université}{Compiègne, France}
+      {Master's-level engineering degree in computer science, AI and data science track}{2023 -- 2027}
+\begin{points}
+  \item Machine learning, statistics, databases, distributed systems, software engineering, multi-agent systems.
+\end{points}
+
+\entry{TU Ilmenau}{Ilmenau, Germany}
+      {Erasmus exchange semester, taught entirely in English}{2026}
+\begin{points}
+  \item Advanced Deep Learning (Transformers, RNNs, self-supervised learning in \textbf{PyTorch} on GPU), Causal Inference, Cloud Computing (inference service on \textbf{Kubernetes} meeting its p95/p99 latency targets).
+\end{points}
+
+\entry{Lycée Louis Thuillier}{Amiens, France}
+      {Preparatory classes for engineering schools (CPGE), MP2I/MPI}{2021 -- 2023}
+\vspace{2pt}
+
+%----------------------------------------------------------------------------- Skills
+\section{Skills and certifications}
+
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+  \textbf{Programming} & Python, SQL, TypeScript, Bash, C, C++, Java, FastAPI, Git \\
+  \textbf{Data and ML} & pandas, NumPy, scikit-learn, XGBoost, PyTorch, SHAP \\
+  \textbf{Generative AI} & LLMs, RAG, agents, Gemini, Mistral, LiteLLM, PydanticAI, LangGraph, MCP, ChromaDB, RAGAS \\
+  \textbf{Infrastructure} & PostgreSQL, FalkorDB, Docker, Kubernetes, CI/CD (GitHub Actions), Prometheus, GCP, Linux \\
+  \textbf{Certifications} & Professional Scrum Product Owner I, Google Cloud Data Lakes and Warehouses \\
+  \textbf{Languages} & French (native), English (C1), German (B1) \\
+\end{tabularx}
+
+\end{document}

@@ -6,7 +6,7 @@
   "photo_path": "/images/1.png",
   "hero": {
     "tagline": "IA & Data pour créer de la valeur",
-    "subtitle": "AI Researcher chez Histia · Futur ingénieur ML/LLM",
+    "subtitle": "Ex-AI Researcher chez Histia (Station F) · Futur ingénieur ML/LLM",
     "highlights": [
       "Agents IA, pipelines data et graphes de connaissances",
       "Systèmes LLM/RAG prêts pour la production",
@@ -17,98 +17,318 @@
     "availability": "Recherche un stage de fin d'études en ingénierie ML/LLM à partir de février 2027 (24 à 26 semaines)."
   },
   "skills": [
-  {
-    "category": "Data / ML",
-    "technologies": [
-      "Pandas",
-      "NumPy",
-      "scikit-learn",
-      "TensorFlow",
-      "Séries temporelles",
-      "Ingénierie de variables",
-      "MLflow",
-      "Évaluation de modèles"
-    ],
-    "description": "Compétences avancées en machine learning, manipulation et visualisation de données. Expérience en feature engineering, time series et mise en production de modèles avec MLflow."
-  },
-  {
-    "category": "Software / Infra",
-    "technologies": [
-      "Python",
-      "SQL",
-      "PostgreSQL",
-      "Docker",
-      "Linux",
-      "ETL",
-      "Claude Code",
-      "Cursor"
-    ],
-    "description": "Maîtrise des outils de développement et d’infrastructure pour livrer des systèmes robustes et scalables en production."
-  },
-  {
-    "category": "LLM / RAG",
-    "technologies": [
-      "LangChain",
-      "LangGraph",
-      "ChromaDB",
-      "Knowledge Graphs (FalkorDB)",
-      "PydanticAI",
-      "MCP",
-      "Récupération hybride",
-      "Reranking",
-      "Vérification de citations",
-      "Garde-fous"
-    ],
-    "description": "Expertise en systèmes LLM/RAG : agents IA modulaires, graphes de connaissances, récupération hybride et évaluation (faithfulness, context precision, answer relevancy)."
-  },
-  {
-    "category": "Gestion de projets",
-    "technologies": [
-      "Agile",
-      "Scrum",
-      "Analyse de risques",
-      "Planification",
-      "Reporting",
-      "Communication client",
-      "PBS",
-      "WBS",
-      "Gantt"
-    ],
-    "description": "Gestion de projets techniques complexes avec planification, suivi et pilotage d’équipe. Mise en œuvre de méthodes Agiles et d’outils de planification."
-  }
-],
-
+    {
+      "category": "Data / ML",
+      "technologies": [
+        "Pandas",
+        "NumPy",
+        "scikit-learn",
+        "TensorFlow",
+        "Séries temporelles",
+        "Ingénierie de variables",
+        "MLflow",
+        "Évaluation de modèles"
+      ],
+      "description": "Compétences avancées en machine learning, manipulation et visualisation de données. Expérience en feature engineering, time series et mise en production de modèles avec MLflow."
+    },
+    {
+      "category": "Software / Infra",
+      "technologies": [
+        "Python",
+        "SQL",
+        "PostgreSQL",
+        "Docker",
+        "Linux",
+        "ETL",
+        "Claude Code",
+        "Cursor"
+      ],
+      "description": "Maîtrise des outils de développement et d’infrastructure pour livrer des systèmes robustes et scalables en production."
+    },
+    {
+      "category": "LLM / RAG",
+      "technologies": [
+        "LangChain",
+        "LangGraph",
+        "ChromaDB",
+        "Knowledge Graphs (FalkorDB)",
+        "PydanticAI",
+        "MCP",
+        "Récupération hybride",
+        "Reranking",
+        "Vérification de citations",
+        "Garde-fous"
+      ],
+      "description": "Expertise en systèmes LLM/RAG : agents IA modulaires, graphes de connaissances, récupération hybride et évaluation (faithfulness, context precision, answer relevancy)."
+    },
+    {
+      "category": "Gestion de projets",
+      "technologies": [
+        "Agile",
+        "Scrum",
+        "Analyse de risques",
+        "Planification",
+        "Reporting",
+        "Communication client",
+        "PBS",
+        "WBS",
+        "Gantt"
+      ],
+      "description": "Gestion de projets techniques complexes avec planification, suivi et pilotage d’équipe. Mise en œuvre de méthodes Agiles et d’outils de planification."
+    }
+  ],
   "projects": [
     {
-      "id": "portfolio-site",
-      "title": "Ce merveilleux site portfolio",
+      "id": "text-to-sql",
+      "short": "Text-to-SQL",
+      "title": "Text-to-SQL — Requêtes SQL sûres depuis le langage naturel",
       "description": [
-        "Développement de ce merveilleux site portfolio de présentation de mon parcours, compétences, expériences et projets, avec une interface intuitive, responsive et élégante.",
-        "Stack moderne (Next.js/React, JSON statique) et déploiement automatisé. Design sur-mesure et optimisation pour l’accessibilité, l’ergonomie et le référencement."
+        "Service Text-to-SQL autour de Gemini : récupération du schéma utile, génération SQL structurée, validation sqlglot puis exécution sur une base SQLite en lecture seule, avec réparation bornée à deux tentatives."
       ],
       "details": [
-        "Définition d’une structure de données réutilisable pour l’ensemble du contenu (projets, expériences, formations, langues, etc.).",
-        "Mise en place d’un pipeline d’édition facilitant la traduction, la mise à jour et la personnalisation du site.",
-        "Ajout d’animations douces, d’effets visuels sur mesure et d’un dark mode utilisable sur tous supports.",
-        "Hébergement fiable et CI/CD pour des mises en ligne instantanées.",
-        "Optimisations SEO et adaptabilité mobile pour une accessibilité maximale.",
-        "Transparence et ouverture du code pour que d’autres puissent s’inspirer ou contribuer."
+        "Évalué sur les 500 exemples SQLite de BIRD Mini-Dev : 68,4 % d'exactitude d'exécution contre 56,0 % en prompting direct (+12,4 pts).",
+        "Coût moyen d'inférence réduit d'environ 22 % ($0.00096 → $0.00075 par question) grâce à la récupération du schéma.",
+        "Pipeline déterministe et mono-tour (pas d'agent autonome) pour des échecs lisibles et des résultats reproductibles ; intervalles de confiance par bootstrap apparié (10 000 rééchantillonnages)."
+      ],
+      "technologies": [
+        "Python",
+        "Gemini 3.1 Flash-Lite",
+        "sqlglot",
+        "SQLite",
+        "Schema retrieval",
+        "BIRD Mini-Dev"
+      ],
+      "photos": [],
+      "location": "Personnel",
+      "period": "Septembre 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/text-to-sql",
+      "featured": true
+    },
+    {
+      "id": "aml-triage",
+      "short": "Triage AML",
+      "title": "Triage explicable d'alertes AML",
+      "description": [
+        "Chaîne de bout en bout pour la lutte anti-blanchiment : génération de transactions, variables causales, comparaison régression logistique / XGBoost, seuil calibré sur la capacité d'investigation, API, interface analyste et journal d'audit."
+      ],
+      "details": [
+        "File d'alertes triée par score avec historique de compte et principaux facteurs SHAP pour chaque transaction.",
+        "Synthèse LLM en langage courant, provenance (llm ou fallback) affichée et auditée ; la décision reste à l'analyste, avec justification obligatoire.",
+        "Générateur local de 120 000 transactions sur 90 jours (~0,3 % de positifs) basé sur le schéma du dataset IBM AML, exécutable sans téléchargement."
+      ],
+      "technologies": [
+        "Python",
+        "pandas",
+        "scikit-learn",
+        "XGBoost",
+        "SHAP",
+        "FastAPI",
+        "Streamlit",
+        "SQLite"
+      ],
+      "photos": [],
+      "location": "Personnel",
+      "period": "Septembre 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/bnp-risk",
+      "featured": true
+    },
+    {
+      "id": "regulatory-assistant",
+      "short": "Veille réglementaire",
+      "title": "Regulatory Intelligence Assistant",
+      "description": [
+        "Assistant qui aide un analyste à repérer ce qui a changé entre deux versions d'un texte réglementaire, avec des citations vérifiables et un refus explicite (insufficient_evidence) quand les preuves manquent."
+      ],
+      "details": [
+        "Découpage par titre/article/paragraphe, recherche BM25 + Jaccard et seuil de couverture de 60 % des termes utiles avant d'accepter un passage.",
+        "Comparaison de sections (ajoutée, supprimée, modifiée) et détection d'obligations renforcées, délais ou valeurs modifiés ; vérification des citations avant toute affirmation.",
+        "Rapprochement prudent avec des politiques et contrôles internes ; métriques Prometheus, image Docker non-root et sondes d'état Compose."
+      ],
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "BM25",
+        "Docker",
+        "Prometheus",
+        "OpenAPI"
+      ],
+      "photos": [],
+      "location": "Personnel",
+      "period": "Septembre 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/bnp-regulation"
+    },
+    {
+      "id": "truth-decay-monitor",
+      "short": "Truth Decay Monitor",
+      "title": "Truth Decay Monitor — Contradictions dans une base de connaissances",
+      "description": [
+        "Détecte quand une base de connaissances d'entreprise devient contradictoire ou obsolète : transformation des sources en affirmations temporelles, distinction contradictions / remplacements / exceptions de périmètre, puis preuves et impact présentés avant toute décision humaine."
+      ],
+      "details": [
+        "Baseline consciente des métadonnées à 85,7 % d'accuracy contre 42,9 % pour une baseline sémantique naïve, avec 0 faux positif sur les cas de portée et de temporalité.",
+        "Dashboard (file de conflits, chronologie, score d'autorité, graphe d'impact) et API FastAPI avec audit et Server-Sent Events.",
+        "Contrôle d'accès appliqué avant la récupération, prompts versionnés anti-injection, corpus bilingue de 550 documents, Docker Compose et CI GitHub Actions."
+      ],
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "TypeScript",
+        "Pydantic",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "photos": [],
+      "location": "Personnel",
+      "period": "Septembre 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/cohere-decay-monitor"
+    },
+    {
+      "id": "grid-rewind",
+      "short": "GRID/REWIND",
+      "title": "GRID/REWIND — Plateforme de décision pour le système électrique",
+      "description": [
+        "Plateforme locale combinant un replay historique guidé, un lakehouse Parquet out-of-core, une approximation de réseau DC à sept zones et des simulations Monte Carlo pour comparer des stratégies coût–carbone–risque."
+      ],
+      "details": [
+        "Lakehouse partitionné de 20 millions de lignes interrogé avec DuckDB, ingestion Polars/PyArrow.",
+        "Cinq stratégies évaluées sur le même futur, filtrage de Pareto et métriques CVaR ; service FastAPI avec progression SSE, annulation et exports reproductibles.",
+        "« Autopsie » finale séparant la qualité du processus de décision de celle du résultat et de la part de chance."
+      ],
+      "technologies": [
+        "TypeScript",
+        "Next.js",
+        "Python",
+        "FastAPI",
+        "DuckDB",
+        "Polars",
+        "Parquet",
+        "Monte Carlo"
+      ],
+      "photos": [],
+      "location": "Personnel",
+      "period": "Septembre 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/energy-sim"
+    },
+    {
+      "id": "datawatch",
+      "short": "DataWatch",
+      "title": "DataWatch — Pipeline de qualité de données sur Snowflake",
+      "description": [
+        "Pipeline reproductible qui charge des transactions dans Snowflake, applique quatre règles de qualité déterministes et sépare les enregistrements fiables des anomalies."
+      ],
+      "details": [
+        "Tables RAW, DQ_ISSUES et CLEAN avec traçabilité par batch ; reconstruction idempotente pour éviter les doublons à la réexécution.",
+        "Règles : identifiants dupliqués, champs obligatoires manquants, montants invalides, dates futures.",
+        "Dashboard Streamlit pour suivre le passage des données brutes aux données exploitables et inspecter chaque rejet."
+      ],
+      "technologies": [
+        "Snowflake",
+        "SQL",
+        "Python",
+        "Streamlit"
+      ],
+      "photos": [],
+      "location": "Personnel",
+      "period": "Septembre 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/snowflake-project"
+    },
+    {
+      "id": "wolfmind-arena",
+      "short": "WolfMind Arena",
+      "title": "WolfMind Arena — Évaluer le raisonnement social des LLM",
+      "description": [
+        "Simulation multi-agents du Loup-Garou servant de plateforme expérimentale pour mesurer comment différents LLM mentent, détectent le mensonge, persuadent et restent cohérents en information incomplète."
+      ],
+      "details": [
+        "Moteur de jeu complet (rôles cachés, nuits, débats, votes, conditions de victoire) avec agents aléatoires, heuristiques et LLM.",
+        "Appels LLM agnostiques du fournisseur via LiteLLM avec sorties structurées Pydantic ; logs structurés JSON/SQLite.",
+        "Couche d'évaluation (tromperie, cohérence, stratégies de vote) et dashboard Streamlit ; 30 tests, lint ruff."
+      ],
+      "technologies": [
+        "Python",
+        "LiteLLM",
+        "Pydantic",
+        "SQLite",
+        "pandas",
+        "Streamlit",
+        "Plotly",
+        "pytest"
+      ],
+      "photos": [],
+      "location": "Personnel",
+      "period": "Juin 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/werewolf-llm",
+      "featured": true
+    },
+    {
+      "id": "cloud-inference",
+      "short": "Inférence Kubernetes",
+      "title": "Inférence ResNet scalable sur Kubernetes",
+      "description": [
+        "Déploiement d'un service d'inférence d'images ResNet sur Kubernetes avec un dispatcher, une file Redis et un monitoring Prometheus."
+      ],
+      "details": [
+        "Images Docker pour le modèle et le dispatcher, manifestes Kubernetes et metrics-server sur Minikube.",
+        "File de requêtes Redis entre le dispatcher et les pods d'inférence.",
+        "Collecte de métriques Prometheus pour suivre la charge et le comportement du pipeline."
+      ],
+      "technologies": [
+        "Kubernetes",
+        "Docker",
+        "Minikube",
+        "Redis",
+        "Prometheus",
+        "Python",
+        "ResNet"
+      ],
+      "photos": [],
+      "location": "TU Ilmenau",
+      "period": "Avril – Juin 2026",
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/cloud-computing"
+    },
+    {
+      "id": "portfolio-site",
+      "short": "Ce portfolio",
+      "title": "Ce portfolio — Next.js et graphe de connaissances",
+      "description": [
+        "Site personnel bilingue (FR/EN) qui présente mon parcours et mes projets, généré à partir d'un seul fichier JSON par langue.",
+        "La page d'accueil dessine le graphe de mes expériences, projets et technologies, calculé dans le navigateur par une simulation de forces écrite à la main."
+      ],
+      "details": [
+        "Contenu centralisé dans deux fichiers JSON (FR et EN) : projets, expériences, formations et certifications. Ajouter un projet ne demande aucune ligne de code.",
+        "Graphe interactif en SVG : disposition par simulation de forces, séparation des libellés qui se chevauchent, sélection à la souris, au toucher ou au clavier.",
+        "Assistant de chat qui répond aux questions sur mon parcours grâce à un RAG sur ces mêmes données (Gemini).",
+        "Formulaire de contact protégé contre le spam par un champ piège, avec envoi par email.",
+        "SEO : métadonnées par page, sitemap et données structurées JSON-LD.",
+        "Déploiement continu sur Vercel."
       ],
       "technologies": [
         "Next.js",
         "React",
-        "JavaScript",
+        "TypeScript",
+        "Tailwind CSS",
         "JSON",
-        "CSS",
-        "Netlify"
+        "Vercel"
       ],
-      "photos": ["/images/projects/portfolio.png"],
+      "photos": [
+        "/images/projects/portfolio.png"
+      ],
       "location": "Compiègne",
       "period": "2024",
-      "photo_path": "/images/projects/portfolio.png"
+      "photo_path": "/images/projects/portfolio.png",
+      "github": "https://github.com/RaaaayN/portfolio"
     },
     {
       "id": "hive-cpp",
+      "short": "Hive en C++",
       "title": "Jeu de société HIVE en C++",
       "description": [
         "Développement en C++ du jeu de société Hive avec une architecture orientée objet robuste.",
@@ -128,7 +348,6 @@
         "Patrons de conception"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example1",
       "location": "UTC",
       "period": "2023",
       "photo_path": "/images/projects/placeholder.svg",
@@ -137,6 +356,7 @@
     },
     {
       "id": "adit-search",
+      "short": "Recherche ADIT",
       "title": "Moteur de recherche sur des bulletins de l'ADIT",
       "description": [
         "Développement complet d'un moteur de recherche en Python appliqué à un corpus de bulletins ADIT, intégrant correction orthographique, lemmatisation, indexation inversée et interface graphique."
@@ -157,13 +377,14 @@
         "Dash"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example2",
       "location": "UTC",
       "period": "2023",
-      "photo_path": "/images/projects/placeholder.svg"
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/search-adit"
     },
     {
       "id": "financial-prediction",
+      "short": "Prédiction de marchés",
       "title": "Outil de prédiction sur les marchés financiers",
       "description": [
         "Plateforme intelligente de gestion de portefeuille financier, combinant optimisation mathématique, prédiction des marchés et automatisation des décisions selon le profil de risque de l'utilisateur."
@@ -186,39 +407,44 @@
         "Dash"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example3",
       "location": "UTC",
       "period": "2024",
       "photo_path": "/images/projects/placeholder.svg"
     },
     {
       "id": "prediction-wallet",
+      "short": "Prediction Wallet",
       "title": "Prediction Wallet — Agent IA de rebalancing de portefeuille",
       "description": [
-        "Agent IA autonome de rebalancing de portefeuille utilisant LangGraph et Claude/Gemini, capable de surveiller les écarts d'allocation, d'analyser l'état du marché et de déclencher des actions de rééquilibrage."
+        "Projet de recherche sur un workflow de gestion de portefeuille assisté par IA et gouverné : OBSERVE → DECIDE → VALIDATE → EXECUTE → AUDIT."
       ],
       "details": [
-        "Implémentation de stratégies threshold et calendar, simulation d'exécution avec slippage, contrôles de risque (kill switch sur drawdown) et persistance locale des données de marché et du portefeuille (SQLite/JSON).",
-        "Architecture orientée agents avec LangGraph : orchestration des flux de décision, gestion de l'état et chaînes d'analyse multi-étapes."
+        "Backend FastAPI (OpenAPI, dépendances par rôle) et dashboard React ; persistance SQLite, PostgreSQL optionnel via Docker Compose.",
+        "Rebalancing simulé avec validation déterministe par politiques avant exécution, kill switches et traces d'audit à chaque étape.",
+        "Backtesting reproductible avec export JSON/PDF, mémos de rebalancing, vues trading (ordres, positions, ledger) et rapport de gouvernance ; CI GitHub Actions.",
+        "En cours : suivi d'expériences MLflow, sentiment FinBERT et copilote de recherche Pydantic AI."
       ],
       "technologies": [
         "Python",
+        "FastAPI",
+        "React",
         "LangGraph",
-        "Claude",
-        "Gemini",
-        "yfinance",
+        "Pydantic AI",
         "SQLite",
-        "Streamlit",
-        "ReportLab"
+        "PostgreSQL",
+        "Docker",
+        "MLflow"
       ],
       "photos": [],
       "location": "Personnel",
-      "period": "Depuis janvier 2025",
+      "period": "Avril 2025 – 2026",
       "photo_path": "/images/projects/placeholder.svg",
-      "featured": true
+      "featured": true,
+      "github": "https://github.com/RaaaayN/prediction-wallet"
     },
     {
       "id": "pokemon-rag",
+      "short": "RAG Pokémon",
       "title": "RAG Pokémon — Système de QA avec récupération enrichie",
       "description": [
         "Système de questions-réponses RAG sur l'univers Pokémon, combinant PokeAPI, Poképédia, Gemini et ChromaDB pour traiter des requêtes factuelles, descriptives et comparatives."
@@ -231,7 +457,7 @@
       "technologies": [
         "Python",
         "LangChain",
-        "Gemini 2.0 Flash",
+        "Gemini 3.1 Flash-Lite",
         "Google Embeddings",
         "ChromaDB",
         "Streamlit",
@@ -242,10 +468,12 @@
       "location": "UTC",
       "period": "Avril – Juin 2025",
       "photo_path": "/images/projects/placeholder.svg",
-      "featured": true
+      "featured": true,
+      "github": "https://github.com/RaaaayN/rag-lo17"
     },
     {
       "id": "driving-school",
+      "short": "Site d'auto-école",
       "title": "Site de gestion d'auto-école",
       "description": [
         "Application web PHP/MySQL complète pour la gestion des élèves, séances et inscriptions avec interface moderne."
@@ -265,10 +493,10 @@
         "MySQL"
       ],
       "photos": [],
-      "video": "https://www.youtube.com/watch?v=example5",
       "location": "UTC",
       "period": "2023",
-      "photo_path": "/images/projects/placeholder.svg"
+      "photo_path": "/images/projects/placeholder.svg",
+      "github": "https://github.com/RaaaayN/auto-ecole"
     }
   ],
   "experience": [
@@ -276,14 +504,26 @@
       "title": "AI Researcher",
       "company": "Histia",
       "location": "Station F, Paris, France",
-      "period": "sept. 2025 - aujourd’hui · 7 mois",
+      "period": "sept. 2025 – juil. 2026 · 11 mois",
       "subRoles": [
-        { "title": "AI Researcher", "type": "Freelance", "period": "févr. 2026 - aujourd’hui · 2 mois", "remote": true },
-        { "title": "AI Researcher", "type": "Stage", "period": "sept. 2025 - févr. 2026 · 6 mois", "remote": false }
+        {
+          "title": "AI Researcher",
+          "type": "Freelance",
+          "period": "févr. 2026 – juil. 2026 · 6 mois",
+          "remote": true
+        },
+        {
+          "title": "AI Researcher",
+          "type": "Stage",
+          "period": "sept. 2025 – févr. 2026 · 6 mois",
+          "remote": false
+        }
       ],
       "description": [
         "Accélération de la qualification de dossiers : développement d’agents IA modulaires (PydanticAI + MCP) pour structurer des centaines de documents dans un graphe de connaissances FalkorDB.",
         "Construction d’un pipeline INPI de bout en bout (ingestion, structuration, exploitation) avec monitoring, mécanismes de retry et gestion robuste des enregistrements incomplets — outil interne adopté par tous les collaborateurs, +90% de précision d’extraction.",
+        "Conception d'un graphe de connaissances structurant des données hétérogènes pour générer des mémos d'investissement longs à partir de dizaines de sources par startup, avec plusieurs niveaux d'analyse.",
+        "Développement d'agents de collecte de données sur des sites web dynamiques et d'un outil interne d'automatisation centralisant plusieurs processus métier (plusieurs dizaines d'heures gagnées sur des tâches répétitives).",
         "Impact produit : accélération de la production de mémos d’analyse et réduction du temps passé par dossier pour les équipes d’analystes et opérations."
       ],
       "technologies": [
@@ -294,16 +534,18 @@
         "ETL",
         "Gemini",
         "Docker",
-        "TypeScript"
+        "TypeScript",
+        "LiteLLM",
+        "Prisma"
       ],
       "featured": true,
       "photo_path": "/images/histia_app_logo.jpg"
     },
     {
-      "title": "Chargé d'affaires et Chargé des Ressources Humaines",
+      "title": "Chef de projet · Chargé Ressources humaines",
       "company": "Junior UTC",
       "location": "Compiègne, France",
-      "period": "Juin 2024 – Septembre 2025",
+      "period": "Juin 2024 – Septembre 2025 · 1 an 4 mois",
       "description": [
         "Piloté 4 projets clients de bout en bout (cadrage, planning, gestion des risques, suivi d'exécution), avec 100% de livraisons à l'heure et 100% de satisfaction client.",
         "Structuré la gouvernance et la contractualisation via 18 documents contractuels, assurant la conformité des procédures et 0 litige ; contribution RH via 22 entretiens pour le staffing des missions."
@@ -315,13 +557,27 @@
         "Reporting",
         "Communication client"
       ],
-      "photo_path": "/images/jutc_logo.jpg"
+      "photo_path": "/images/jutc_logo.jpg",
+      "subRoles": [
+        {
+          "title": "Chef de projet",
+          "type": "Indépendant",
+          "period": "janv. 2025 – sept. 2025 · 9 mois",
+          "remote": false
+        },
+        {
+          "title": "Chargé Ressources humaines",
+          "type": "Indépendant",
+          "period": "juin 2024 – janv. 2025 · 8 mois",
+          "remote": false
+        }
+      ]
     },
     {
       "title": "Opérateur de Conditionnement (stage ouvrier)",
       "company": "L’Oréal B.R.I",
       "location": "Lassigny, France",
-      "period": "Été 2023",
+      "period": "Juil. – août 2023 · 2 mois",
       "description": [
         "Contrôle qualité et conditionnement de 50 000 produits par semaine sur plusieurs chaînes de production.",
         "Participation à la production de produits pour une valeur totale de 2 000 000 euros par semaine."
@@ -340,7 +596,7 @@
       "title": "Diplôme d'ingénieur (prévu en 2027)",
       "company": "Université de Technologie de Compiègne (UTC)",
       "location": "Compiègne",
-      "period": "Depuis Février 2023",
+      "period": "Févr. 2023 – sept. 2027",
       "description": [
         "Branche Informatique, filière prévue Intelligence Artificielle et sciences des données.",
         "Cours pertinents : Statistiques, Intelligence Artificielle, Algorithmique, Structures de données, Bases de données.",
@@ -348,6 +604,16 @@
       ],
       "photo_path": "/images/utc.png",
       "featured": true
+    },
+    {
+      "title": "Semestre d'échange Erasmus – Computer Engineering",
+      "company": "Technische Universität Ilmenau",
+      "location": "Ilmenau, Allemagne",
+      "period": "Avril 2026 – Août 2026",
+      "description": [
+        "Cours : Advanced Deep Learning, Cloud Computing, Data-Driven Optimization for Machine Learning Applications, Discrete Event Systems, Probabilistic Method, B2B Marketing."
+      ],
+      "photo_path": ""
     },
     {
       "title": "Classes Préparatoires aux Grandes Écoles (MP2I/MPI) (classé 13e/38)",
@@ -362,6 +628,66 @@
   ],
   "certifications": [
     {
+      "id": "anthropic-claude-api",
+      "title": "Building with the Claude API",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-claude-code-in-action",
+      "title": "Claude Code in Action",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-claude-code-101",
+      "title": "Claude Code 101",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-mcp",
+      "title": "Introduction to Model Context Protocol",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-subagents",
+      "title": "Introduction to subagents",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-claude-platform-101",
+      "title": "Claude Platform 101",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-claude-cowork",
+      "title": "Introduction to Claude Cowork",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-claude-101",
+      "title": "Claude 101",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-ai-fluency",
+      "title": "AI Fluency: Framework & Foundations",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
+      "id": "anthropic-ai-fluency-smb",
+      "title": "AI Fluency for Small Businesses",
+      "issuer": "Anthropic",
+      "date": "oct. 2026"
+    },
+    {
       "id": "pspo1",
       "title": "Professional Scrum Product Owner 1",
       "issuer": "Scrum.org",
@@ -372,14 +698,23 @@
       "title": "Artificial Intelligence Fundamentals",
       "issuer": "IBM",
       "date": "déc. 2025",
-      "skills": ["Intelligence Artificielle", "Apprentissage Automatique", "Science des Données"]
+      "skills": [
+        "Intelligence Artificielle",
+        "Apprentissage Automatique",
+        "Science des Données"
+      ]
     },
     {
       "id": "google-gcp-data-lakes",
       "title": "Build Data Lakes and Data Warehouses on Google Cloud",
       "issuer": "Google",
       "date": "déc. 2025",
-      "skills": ["Architecture d’entrepôt de données", "Lac de données", "Google Cloud Platform", "BigQuery"],
+      "skills": [
+        "Architecture d’entrepôt de données",
+        "Lac de données",
+        "Google Cloud Platform",
+        "BigQuery"
+      ],
       "pdf": "/certifications/BARREDDINE Rayan GCP Data Lakes Warehouses.pdf"
     },
     {
@@ -416,13 +751,13 @@
     "Musique"
   ],
   "contact": {
-    "email": "rayan.barre@icloud.com",
+    "email": "rayan.barreddine@gmail.com",
     "linkedin": "https://www.linkedin.com/in/rayan-barreddine/",
     "github": "https://github.com/RaaaayN",
     "phone": "+33 7 82 59 80 57",
     "location": "Paris, France"
   },
-  "cv_path": "/cv/CV_Rayan_Barreddine.pdf",
+  "cv_path": "/cv/CV_Rayan_Barreddine_FR.pdf",
   "stats": {
     "experience_years": 3,
     "people_led": 15,

@@ -11,30 +11,14 @@ interface PdfViewerProps {
   downloadLabel?: string;
 }
 
-export function PdfViewer({
-  src,
-  title,
-  className,
-  height = 600,
-  downloadLabel = "Télécharger le PDF",
-}: PdfViewerProps) {
+export function PdfViewer({ src, title, className, height = 600, downloadLabel = "Télécharger le PDF" }: PdfViewerProps) {
   return (
-    <div className={clsx("w-full rounded-lg border border-gray-200 bg-white shadow-sm", className)}>
-      <iframe
-        src={`${src}#toolbar=0&navpanes=0&scrollbar=0`}
-        title={title}
-        className="w-full"
-        style={{ height }}
-      />
-      <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 bg-gray-50">
-        <p className="text-sm text-gray-600">{title}</p>
-        <a
-          href={src}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
-        >
-          <Download className="w-4 h-4" />
+    <div className={clsx("w-full overflow-hidden rounded-md border border-rule bg-white", className)}>
+      <iframe src={`${src}#toolbar=0&navpanes=0&scrollbar=0`} title={title} className="w-full" style={{ height }} />
+      <div className="flex items-center justify-between gap-4 border-t border-rule bg-paper px-4 py-3 text-[15px]">
+        <p className="truncate text-graphite">{title}</p>
+        <a href={src} target="_blank" rel="noopener noreferrer" className="link inline-flex shrink-0 items-center gap-2 font-medium">
+          <Download className="h-4 w-4" aria-hidden />
           {downloadLabel}
         </a>
       </div>
