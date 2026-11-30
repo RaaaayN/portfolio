@@ -5,11 +5,13 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { LanguageProvider } from "@/lib/LanguageContext";
 import { readProfile } from "@/lib/readProfile";
+import { SITE_URL } from "@/lib/site";
 
 const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
 
 const profile = readProfile();
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://rayanbarreddine.vercel.app";
+const DESCRIPTION =
+  "Rayan Barreddine, étudiant ingénieur à l'UTC en IA et science des données : agents LLM, RAG, graphes de connaissances et machine learning mis en production. Ex-Histia (Station F, Paris).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -17,8 +19,7 @@ export const metadata: Metadata = {
     default: "Rayan Barreddine — Ingénieur IA & Data | Portfolio",
     template: "%s | Rayan Barreddine",
   },
-  description:
-    "Rayan Barreddine, étudiant ingénieur informatique à l'UTC (Université de Technologie de Compiègne), spécialisé en IA & Data. Ex-AI Researcher chez Histia (Station F, Paris). Expérience en agents IA, pipelines data, RAG, LangGraph, LangChain, PydanticAI, FalkorDB. Recherche stage ML/LLM Ingénieur février 2027.",
+  description: DESCRIPTION,
   keywords: [
     "Rayan Barreddine",
     "Rayan B.",
@@ -60,31 +61,24 @@ export const metadata: Metadata = {
     },
   ],
   creator: "Rayan Barreddine",
+  // The share image comes from app/opengraph-image.tsx (1200×630), inherited by every page
   openGraph: {
-    type: "website",
+    type: "profile",
     locale: "fr_FR",
-    alternateLocale: "en_US",
     url: SITE_URL,
-    siteName: "Rayan Barreddine — Portfolio",
-    title: "Rayan Barreddine — Ingénieur IA & Data | UTC",
-    description:
-      "Rayan Barreddine, ingénieur informatique UTC, ex-AI Researcher chez Histia (Station F, Paris). Spécialisé en agents IA, LLM/RAG, pipelines data et graphes de connaissances.",
-    images: [
-      {
-        url: "/images/1.png",
-        width: 1200,
-        height: 630,
-        alt: "Rayan Barreddine — Ingénieur IA & Data",
-      },
-    ],
+    siteName: "Rayan Barreddine",
+    title: "Rayan Barreddine — Ingénieur IA & Data",
+    description: DESCRIPTION,
+    firstName: "Rayan",
+    lastName: "Barreddine",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rayan Barreddine — Ingénieur IA & Data | UTC",
-    description:
-      "Rayan Barreddine, ingénieur informatique UTC, ex-AI Researcher chez Histia (Station F, Paris). Spécialisé en agents IA, LLM/RAG, pipelines data.",
-    images: ["/images/1.png"],
+    title: "Rayan Barreddine — Ingénieur IA & Data",
+    description: DESCRIPTION,
   },
+  // Set GOOGLE_SITE_VERIFICATION in Vercel to verify the site in Google Search Console
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   robots: {
     index: true,
     follow: true,
@@ -96,55 +90,57 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // English is a client-side switch on the same URL, so there is no separate English page to declare
   alternates: {
     canonical: "/",
-    languages: {
-      "fr-FR": "/",
-      "en-US": "/",
-    },
   },
+};
+
+// Structured data: a profile page about one person (Google "ProfilePage"), plus the site itself
+const person = {
+  "@type": "Person",
+  "@id": `${SITE_URL}/#person`,
+  name: profile.name,
+  url: SITE_URL,
+  image: `${SITE_URL}/images/1.png`,
+  email: `mailto:${profile.contact.email}`,
+  jobTitle: "Ingénieur IA & Data",
+  description: DESCRIPTION,
+  sameAs: [profile.contact.linkedin, profile.contact.github],
+  address: { "@type": "PostalAddress", addressLocality: "Paris", addressCountry: "FR" },
+  alumniOf: [
+    {
+      "@type": "CollegeOrUniversity",
+      name: "Université de Technologie de Compiègne",
+      alternateName: "UTC",
+      url: "https://www.utc.fr",
+    },
+    { "@type": "CollegeOrUniversity", name: "Technische Universität Ilmenau", url: "https://www.tu-ilmenau.de" },
+  ],
+  knowsLanguage: ["fr", "en", "de"],
+  knowsAbout: [
+    "Intelligence artificielle",
+    "Machine learning",
+    "Large language models",
+    "Retrieval-augmented generation (RAG)",
+    "Agents IA",
+    "Graphes de connaissances",
+    "Data engineering",
+    "Python",
+    "PyTorch",
+    "XGBoost",
+    "FastAPI",
+    "Docker",
+    "Kubernetes",
+  ],
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Rayan Barreddine",
-  url: SITE_URL,
-  image: `${SITE_URL}/images/1.png`,
-  sameAs: [
-    "https://www.linkedin.com/in/rayan-barreddine/",
-    "https://github.com/RaaaayN",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: profile.name, inLanguage: "fr-FR" },
+    { "@type": "ProfilePage", "@id": `${SITE_URL}/#profile`, url: SITE_URL, mainEntity: person, isPartOf: { "@id": `${SITE_URL}/#website` } },
   ],
-  jobTitle: "Ingénieur IA & Data",
-  alumniOf: {
-    "@type": "EducationalOrganization",
-    name: "Université de Technologie de Compiègne",
-    alternateName: ["UTC", "UTC Compiègne"],
-    url: "https://www.utc.fr",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Paris",
-    addressCountry: "FR",
-  },
-  knowsAbout: [
-    "Intelligence Artificielle",
-    "Machine Learning",
-    "LLM",
-    "RAG",
-    "LangChain",
-    "LangGraph",
-    "PydanticAI",
-    "FalkorDB",
-    "Knowledge Graphs",
-    "Data Engineering",
-    "Python",
-    "Docker",
-    "MLflow",
-  ],
-  email: profile.contact.email,
-  description:
-    "Étudiant ingénieur en informatique à l'UTC, spécialisé en IA & Data. Ex-AI Researcher chez Histia. Expérience en agents IA, pipelines data, RAG et graphes de connaissances.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
